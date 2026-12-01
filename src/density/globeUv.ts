@@ -42,8 +42,47 @@ export const getSphericalUv = /*#__PURE__*/ Fn(([position]: [Node<'vec3'>]) => {
 // https://iquilezles.org/articles/texturerepetition/
 // https://gamedev.stackexchange.com/questions/184388/fragment-shader-map-dot-texture-repeatedly-over-the-sphere
 // https://github.com/mmikk/hextile-demo
-export const getCubeSphereUv = /*#__PURE__*/ Fn(
-  ([position]: [Node<'vec3'>]) => {
+type UvX = (
+  mx: Node<'float'>,
+  mx2: Node<'float'>,
+  my2: Node<'float'>
+) => Node<'float'>
+
+// uv.x = sqrt(1.5 + mx² - my² - 0.5·sqrt(-24·mx² + q²)) · sign(mx)
+// Cite: clouds.glsl:15–40 (the reference's unguarded form)
+const referenceUvX: UvX = (mx, mx2, my2) => {
+  // q = dot(m², (-2, 2)) - 3 = -2·mx² + 2·my² - 3
+  const q = mx2.mul(-2).add(my2.mul(2)).sub(3)
+  const q2 = q.mul(q)
+
+  // max(0, ...) defines what the reference leaves undefined. On the tie
+  // f.x == f.y the Z face is taken and the inner radicand reaches -3, the only
+  // negative case in a 320k-direction sweep
+
+  // GLSL drivers return 0 for sqrt(negative), WGSL returns NaN (the case
+  // 49). The CPU twin always had these guards, so it could not catch this
+  return sqrt(
+    max(
+      float(0),
+      float(1.5)
+        .add(mx2)
+        .sub(my2)
+        .sub(sqrt(max(float(0), mx2.mul(-24).add(q2))).mul(0.5))
+    )
+  ).mul(sign(mx))
+}
+
+// experimental.stableGlobeUv. With A = 1.5 + mx² - my², q is -2A, so the
+// radicand above is A - sqrt(A² - 6·mx²) = 6·mx² / (A + sqrt(A² - 6·mx²))
+// The quotient has no cancellation where mx reaches 0, docs/EXPERIMENTAL.md
+const stableUvX: UvX = (mx, mx2, my2) => {
+  const a = float(1.5).add(mx2).sub(my2)
+  const b = sqrt(max(float(0), a.mul(a).sub(mx2.mul(6))))
+  return mx.mul(sqrt(float(6).div(a.add(b))))
+}
+
+const createCubeSphereUv = (uvX: UvX) =>
+  Fn(([position]: [Node<'vec3'>]) => {
     const n = normalize(position)
     const f = abs(n)
     const c = n.div(max(f.x, max(f.y, f.z)))
@@ -74,29 +113,7 @@ export const getCubeSphereUv = /*#__PURE__*/ Fn(
 
     const mx2 = mx.mul(mx)
     const my2 = my.mul(my)
-
-    // q = dot(m², (-2, 2)) - 3 = -2·mx² + 2·my² - 3
-    const q = mx2.mul(-2).add(my2.mul(2)).sub(3)
-    const q2 = q.mul(q)
-
-    // uv.x = sqrt(1.5 + mx² - my² - 0.5·sqrt(-24·mx² + q²)) · sign(mx)
-    // Cite: clouds.glsl:15–40 (the reference's unguarded form)
-
-    // max(0, ...) defines what the reference leaves undefined. On the tie
-    // f.x == f.y the Z face is taken and the inner radicand reaches -3, the only
-    // negative case in a 320k-direction sweep
-
-    // GLSL drivers return 0 for sqrt(negative), WGSL returns NaN (the case
-    // 49). The CPU twin always had these guards, so it could not catch this
-    const uvx = sqrt(
-      max(
-        float(0),
-        float(1.5)
-          .add(mx2)
-          .sub(my2)
-          .sub(sqrt(max(float(0), mx2.mul(-24).add(q2))).mul(0.5))
-      )
-    ).mul(sign(mx))
+    const uvx = uvX(mx, mx2, my2)
 
     // uv.y = sqrt(6 / (3 - uvx²)) · my
     const uvy = sqrt(
@@ -104,12 +121,28 @@ export const getCubeSphereUv = /*#__PURE__*/ Fn(
     ).mul(my)
 
     return vec2(uvx, uvy).mul(0.5).add(0.5)
-  }
-)
+  })
+
+export const getCubeSphereUv = /*#__PURE__*/ createCubeSphereUv(referenceUvX)
+export const getStableCubeSphereUv = /*#__PURE__*/ createCubeSphereUv(stableUvX)
 
 export const getGlobeUv = /*#__PURE__*/ Fn(([position]: [Node<'vec3'>]) => {
   return getCubeSphereUv(position)
 })
+
+export const getStableGlobeUv = /*#__PURE__*/ Fn(
+  ([position]: [Node<'vec3'>]) => {
+    return getStableCubeSphereUv(position)
+  }
+)
+
+// A position on the globe to the weather tile coordinate
+export type GlobeUvFn = (position: Node<'vec3'>) => Node<'vec2'>
+
+// graph-time: the reference form unless experimental.stableGlobeUv is on
+export function globeUvFor(stable: boolean | undefined): GlobeUvFn {
+  return stable === true ? getStableGlobeUv : getGlobeUv
+}
 
 export const getMipLevel = /*#__PURE__*/ Fn(
   ([uv, resolution]: [Node<'vec2'>, Node<'vec2'>]) => {
@@ -186,4 +219,26 @@ export function cpuGetCubeSphereUv(
   const uvy = Math.sqrt(Math.max(0, 6 / denom)) * my
 
   return [uvx * 0.5 + 0.5, uvy * 0.5 + 0.5]
+}
+
+// uv.x of the cube face for a face-local direction, before the 0.5 scale and
+// bias. round is applied after every operation: pass Math.fround to see what a
+// 32-bit shader computes. stable selects experimental.stableGlobeUv's form
+export function cpuCubeSphereUvX(
+  mx: number,
+  my: number,
+  stable: boolean,
+  round: (x: number) => number = x => x
+): number {
+  const r = round
+  const mx2 = r(r(mx) * r(mx))
+  const my2 = r(r(my) * r(my))
+  const a = r(r(1.5 + mx2) - my2)
+  if (stable) {
+    const b = r(Math.sqrt(Math.max(0, r(r(a * a) - r(mx2 * 6)))))
+    return r(r(mx) * r(Math.sqrt(r(6 / r(a + b)))))
+  }
+  const q = r(r(r(mx2 * -2) + r(my2 * 2)) - 3)
+  const inner = r(Math.sqrt(Math.max(0, r(r(mx2 * -24) + r(q * q)))))
+  return r(Math.sqrt(Math.max(0, r(a - r(inner * 0.5))))) * Math.sign(mx)
 }

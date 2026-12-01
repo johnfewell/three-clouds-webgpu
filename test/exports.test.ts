@@ -19,6 +19,7 @@ const EXPECTED_EXPORTS = [
   'CloudTypes',
   'CloudTextureLoadError',
   'CloudsContext',
+  'GlobalWeather',
   'CloudsPassNode',
   'DEFAULT_LOCAL_WEATHER_URL',
   'DEFAULT_SHADOW_RADIUS',

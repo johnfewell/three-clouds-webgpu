@@ -241,6 +241,8 @@ export {
   type CloudTypeTentScope
 } from './experimental/cloudTypeMap'
 
+export { GlobalWeather } from './experimental/globalWeather'
+
 export {
   createProceduralWeather,
   ProceduralWeather,

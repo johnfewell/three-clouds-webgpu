@@ -5,3 +5,6 @@ export declare function chromiumLaunchOptions(
   features: readonly string[],
   env?: Record<string, string | undefined>
 ): { args: string[]; ignoreDefaultArgs: string[] }
+export declare function qualificationBrowser(
+  env?: Record<string, string | undefined>
+): { channel: string; headless: boolean }

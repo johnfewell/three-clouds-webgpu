@@ -36,6 +36,7 @@ import {
   evolvingWeatherDefaults,
   type EvolvingWeatherParams
 } from './experimental/evolvingWeather'
+import { GlobalWeather } from './experimental/globalWeather'
 import {
   validateLightingStudy,
   type LightingStudy
@@ -511,6 +512,9 @@ export class CloudsContext implements QualityPresetTarget {
 
   /** Regional cloud-type controls, used when `experimental.cloudTypeMap` is on */
   readonly cloudTypes = new CloudTypes()
+
+  /** The world cloudiness map, used when `experimental.globalWeather` is on */
+  readonly globalWeather = new GlobalWeather()
 
   /**
    * Renderer experiments. `cloudFrontRefinement`, `distantShapeDetailFade` and
@@ -1051,6 +1055,7 @@ export class CloudsContext implements QualityPresetTarget {
     } catch {
       // Unable to project position to the ellipsoid surface, keep previous value
     }
+    this.globalWeather.updateCameraHeight(this.cameraHeight)
   }
 
   /**
@@ -1307,6 +1312,7 @@ export class CloudsContext implements QualityPresetTarget {
       this.generatedStbnTextures.add(this._stbnTexture)
     for (const texture of this.generatedStbnTextures) texture.dispose()
     this.generatedStbnTextures.clear()
+    this.globalWeather.dispose()
     this.localWeatherTexture = null
     this.shapeTexture = null
     this.shapeDetailTexture = null

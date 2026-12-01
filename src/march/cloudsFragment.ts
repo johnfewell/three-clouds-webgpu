@@ -26,7 +26,7 @@ import type { Node, NodeBuilder, StructNode, TextureNode } from 'three/webgpu'
 import { turbo } from '@takram/three-geospatial/webgpu'
 
 import type { DebugView } from '../CloudsContext'
-import { getGlobeUv, getMipLevel } from '../density/globeUv'
+import { getMipLevel, globeUvFor } from '../density/globeUv'
 import { previousCloudPosition } from '../experimental/WindHistory'
 import { atmosphereWorldToUnit } from '../lighting/sunSkyLight'
 import { shadowLengthToAttachment } from './aerialPerspective'
@@ -45,6 +45,8 @@ import {
 } from './shadowLengthMarch'
 
 export interface CloudsFragmentDeps {
+  // experimental.stableGlobeUv. Unset is the reference coordinate
+  stableGlobeUv?: boolean
   windDisplacement?: Node<'vec3'>
   inverseProjectionMatrix: Node<'mat4'>
   inverseViewMatrix: Node<'mat4'>
@@ -483,7 +485,7 @@ function createMarchHitBranch(deps: CloudsFragmentDeps) {
         .mul(rayNearFar.x)
         .add(cameraPosition)
         .toVar()
-      const globeUv = getGlobeUv(rayOrigin).toVar()
+      const globeUv = globeUvFor(deps.stableGlobeUv)(rayOrigin).toVar()
       const rawMip = getMipLevel(
         globeUv.mul(localWeatherRepeat),
         deps.resolution

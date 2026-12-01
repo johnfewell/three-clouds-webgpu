@@ -18,28 +18,28 @@ import {
   mix,
   normalize,
   remapClamp,
+  step,
   struct,
   vec3,
   vec4
 } from 'three/tsl'
 import type { Node, StructNode } from 'three/webgpu'
 
-import { getGlobeUv } from '../density/globeUv'
+import { globeUvFor } from '../density/globeUv'
 import { computeMediaOutputs } from '../density/sampleShape'
+import { sampleWeatherAt, type SampleWeatherFn } from '../density/sampleWeather'
 import type { CloudShapeDeps } from '../experimental/cloudShape'
 import { createDistantShadowAdjustment } from '../experimental/distantShadows'
+import type { SunwardLightCacheLookupFn } from '../experimental/sunwardLightCache'
 import { powderTerm } from '../lighting/powder'
 import { RECIPROCAL_PI4 } from '../lighting/sunSkyLight'
 import { createFrontTracker, createRefineCloudFront } from './frontRefinement'
 import { writeLayer } from './writeLayer'
 
 export interface MarchCloudsDeps {
-  sampleWeather: (
-    uv: Node<'vec2'>,
-    height: Node<'float'>,
-    mipLevel: Node<'float'>,
-    heightFraction?: Node<'vec4'>
-  ) => Node<'vec4'>
+  // experimental.stableGlobeUv. Unset is the reference coordinate
+  stableGlobeUv?: boolean
+  sampleWeather: SampleWeatherFn
   sampleMedia: (
     weatherDensity: Node<'vec4'>,
     weatherHeightFraction: Node<'vec4'>,
@@ -111,6 +111,8 @@ export interface MarchCloudsDeps {
   trackSampleCount?: boolean
   shapeDetail?: boolean
   cloudFrontRefinement?: boolean
+  // experimental.spanStepCap. Unset emits the original step law
+  spanStepCap?: boolean
   sampleDistantShadow?: MarchCloudsDeps['sampleShadowOpticalDepth']
   prepareSkylight?: (direction: Node<'vec3'>) => void
   skyLightModulation?: () => Node<'vec3'>
@@ -118,6 +120,8 @@ export interface MarchCloudsDeps {
   // The four opt-in shape controls. Null seams throughout, so an untouched
   // context emits none of the maths (docs/EXPERIMENTAL.md, cloud shape)
   cloudShape?: CloudShapeDeps
+  // Absent unless experimental.sunwardLightCache is on, so off emits no node
+  sunwardLightCache?: SunwardLightCacheLookupFn
   // Absent unless experimental.lightning is on, so the term below costs no node
   lightningInScatter?: (
     position: Node<'vec3'>,
@@ -198,6 +202,27 @@ function createBaseShadowApplier(
   }
 }
 
+function createSunScatterApplier(
+  sunwardLightCache: MarchCloudsDeps['sunwardLightCache'],
+  approxMultiScatter: MarchCloudsDeps['approxMultiScatter']
+): (
+  position: Node<'vec3'>,
+  opticalDepth: Node<'float'>,
+  cosTheta: Node<'float'>
+) => Node<'float'> {
+  if (sunwardLightCache == null) {
+    return (_position, opticalDepth, cosTheta) =>
+      approxMultiScatter(opticalDepth, cosTheta)
+  }
+  return (position, opticalDepth, cosTheta) => {
+    const original = approxMultiScatter(opticalDepth, cosTheta)
+    const sample = sunwardLightCache(position)
+    const tau = sample.get('tau') as Node<'float'>
+    const support = sample.get('support') as Node<'float'>
+    return mix(original, approxMultiScatter(tau, cosTheta), support)
+  }
+}
+
 function createShadeSample(deps: MarchCloudsDeps) {
   const adjustDistantShadow = createDistantShadowAdjustment(
     deps.sampleDistantShadow
@@ -206,10 +231,13 @@ function createShadeSample(deps: MarchCloudsDeps) {
   // Same seam shape as above: a graph-time literal folded away when the option
   // is off, so the default graph emits no multiply at all
   const baseShadowApplier = createBaseShadowApplier(deps.cloudShape)
+  const sunScatter = createSunScatterApplier(
+    deps.sunwardLightCache,
+    deps.approxMultiScatter
+  )
   const {
     getCloudsSunSkyIrradiance,
     marchOpticalDepth,
-    approxMultiScatter,
     sunDirection,
     maxIterationCountToSun,
     skyLightScale,
@@ -285,7 +313,7 @@ function createShadeSample(deps: MarchCloudsDeps) {
       )
 
       const radiance = sunIrradiance
-        .mul(approxMultiScatter(opticalDepth, cosTheta))
+        .mul(sunScatter(position, opticalDepth, cosTheta))
         .toVar()
 
       // Beer extinction by the cloud overhead, so a base reads darker than its
@@ -457,7 +485,7 @@ function createSampleStep(
       Node<'float'>,
       Node<'float'>
     ]) => {
-      const globeUv = getGlobeUv(position)
+      const globeUv = globeUvFor(deps.stableGlobeUv)(position)
       // One value per step: weather, media and the sky gradient all read it,
       // and a plain node is re-emitted at every use
       const heightFraction = remapClamp(
@@ -465,7 +493,14 @@ function createSampleStep(
         minLayerHeights,
         maxLayerHeights
       ).toVar()
-      let density = sampleWeather(globeUv, height, mipLevel, heightFraction)
+      let density = sampleWeatherAt(
+        sampleWeather,
+        globeUv,
+        height,
+        mipLevel,
+        heightFraction,
+        position
+      )
 
       // Coverage bank toward the horizon. Only the primary march carries a view
       // distance, so the sun march and the shadow map keep the plain sample
@@ -542,14 +577,21 @@ function createSampleStep(
 // TODO(port): This produces banding artifacts. Possible improvement: Binary search refinement
 function createIntervalSkipStep(deps: MarchCloudsDeps) {
   return Fn(
-    ([stepSize, rayDistance, mipLevel]: [
+    // stepCap is passed only under experimental.spanStepCap (graph-time)
+    ([stepSize, rayDistance, mipLevel, stepCap]: [
       Node<'float'>,
       Node<'float'>,
-      Node<'float'>
+      Node<'float'>,
+      Node<'float'>?
     ]) => {
       const nextStepSize = stepSize.mul(deps.perspectiveStepScale)
+      const advance = mix(
+        nextStepSize,
+        float(deps.maxStepSize),
+        min(float(1), mipLevel)
+      )
       const nextRayDistance = rayDistance.add(
-        mix(nextStepSize, float(deps.maxStepSize), min(float(1), mipLevel))
+        stepCap == null ? advance : min(advance, stepCap)
       )
       return intervalStepStruct(nextStepSize, nextRayDistance)
     }
@@ -563,6 +605,21 @@ function prepareRayLighting(
 ): void {
   deps.prepareMultiScatter?.(cosine)
   deps.prepareSkylight?.(direction)
+}
+
+// experimental.spanStepCap: the least number of march steps across a ray's
+// span through the cloud shell. 48 is about 150 m of height per step straight
+// down through the default layers. See docs/EXPERIMENTAL.md
+export const SPAN_STEP_DIVISIONS = 48
+// Larger than any march step: maxStepSize is 1 km and a ray span is planetary
+const UNCAPPED_STEP = 1e9
+
+export function spanStepCapCPU(
+  baseStepSize: number,
+  span: number,
+  divisions = SPAN_STEP_DIVISIONS
+): number {
+  return Math.min(baseStepSize, span / divisions)
 }
 
 export function createMarchClouds(deps: MarchCloudsDeps) {
@@ -580,6 +637,25 @@ export function createMarchClouds(deps: MarchCloudsDeps) {
   const shadeSample = createShadeSample(deps)
   const sampleStep = createSampleStep(deps, shadeSample)
   const intervalSkipStep = createIntervalSkipStep(deps)
+  // experimental.spanStepCap, chosen at graph time. Off, the march is the
+  // original's. On, only a ray whose starting step outgrew its span is capped
+  // and every other ray gets a cap that no step reaches
+  const spanCap = (span: Node<'float'>, baseStep: Node<'float'>) => {
+    if (!deps.spanStepCap) return null
+    const spanStep = span.div(SPAN_STEP_DIVISIONS)
+    return mix(float(UNCAPPED_STEP), spanStep, step(spanStep, baseStep)).toVar()
+  }
+  const capStep = (size: Node<'float'>, cap: Node<'float'> | null) =>
+    cap == null ? size : min(size, cap)
+  const skipStep = (
+    stepSize: Node<'float'>,
+    rayDistance: Node<'float'>,
+    mipLevel: Node<'float'>,
+    cap: Node<'float'> | null
+  ) =>
+    cap == null
+      ? intervalSkipStep(stepSize, rayDistance, mipLevel)
+      : intervalSkipStep(stepSize, rayDistance, mipLevel, cap)
   const sampleCountDelta = createSampleCountDelta(deps.shapeDetail ?? false)
   let refinementCounter: Node<'vec3'> = vec3(0)
   const refineFront = deps.cloudFrontRefinement
@@ -596,13 +672,20 @@ export function createMarchClouds(deps: MarchCloudsDeps) {
               )
             }
             const height = length(position).sub(bottomRadius)
-            const uv = getGlobeUv(position)
+            const uv = globeUvFor(deps.stableGlobeUv)(position)
             const fraction = remapClamp(
               vec4(height),
               deps.minLayerHeights,
               deps.maxLayerHeights
             ).toVar()
-            const density = deps.sampleWeather(uv, height, mip, fraction)
+            const density = sampleWeatherAt(
+              deps.sampleWeather,
+              uv,
+              height,
+              mip,
+              fraction,
+              position
+            )
             const media = deps.sampleMedia(
               density,
               fraction,
@@ -646,9 +729,14 @@ export function createMarchClouds(deps: MarchCloudsDeps) {
       refinementCounter = vec3(0).toVar()
 
       const maxRayDistance = rayNearFar.y.sub(rayNearFar.x)
-      const stepSize = float(minStepSize)
-        .add(float(perspectiveStepScale).sub(1).mul(rayNearFar.x))
-        .toVar()
+      const baseStepSize = float(minStepSize).add(
+        float(perspectiveStepScale).sub(1).mul(rayNearFar.x)
+      )
+      // The step grows with the distance to the first shell. Far above the
+      // clouds it outgrows the layers, and a ray lands one sample or none in
+      // them. The cap keeps SPAN_STEP_DIVISIONS samples across the shell span
+      const stepCap = spanCap(maxRayDistance, baseStepSize)
+      const stepSize = capStep(baseStepSize, stepCap).toVar()
       // I don't understand why spatial aliasing remains unless doubling the jitter
       const rayDistance = stepSize.mul(jitter).mul(2.0).toVar()
       front.initialize()
@@ -725,7 +813,7 @@ export function createMarchClouds(deps: MarchCloudsDeps) {
             stepSize.mulAssign(perspectiveStepScale)
             rayDistance.addAssign(stepSize)
           }).Else(() => {
-            const skipped = intervalSkipStep(stepSize, rayDistance, mipLevel)
+            const skipped = skipStep(stepSize, rayDistance, mipLevel, stepCap)
             stepSize.assign(skipped.get('stepSize'))
             rayDistance.assign(skipped.get('rayDistance'))
           })
@@ -742,10 +830,11 @@ export function createMarchClouds(deps: MarchCloudsDeps) {
             ),
             () => {
               front.record(rayDistance, bool(false))
-              const skipped = intervalSkipStep(
+              const skipped = skipStep(
                 stepSize,
                 rayDistance,
-                mipLevelAt()
+                mipLevelAt(),
+                stepCap
               )
               stepSize.assign(skipped.get('stepSize'))
               rayDistance.assign(skipped.get('rayDistance'))

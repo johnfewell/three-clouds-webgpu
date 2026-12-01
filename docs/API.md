@@ -1,4 +1,4 @@
-# API reference: three-clouds-webgpu 0.1.0-alpha.9
+# API reference: three-clouds-webgpu 0.1.0-alpha.10
 
 Generated from this version’s public TypeScript surface, JSDoc and runtime defaults. Start with recommended integration; the advanced and reference groups remain exported for compatibility, not as required setup steps.
 
@@ -117,7 +117,7 @@ Caller-owned seconds and sample index, with optional authoritative inputs
 
 ### clouds
 
-[Source](../src/CloudsPassNode.ts#L2152)
+[Source](../src/CloudsPassNode.ts#L2195)
 
 ```ts
 clouds(options: CloudsOptions): CloudsPassNode
@@ -140,7 +140,7 @@ Ownership: the caller must release the pass and its context separately
 
 ### CloudsContext
 
-[Source](../src/CloudsContext.ts#L124)
+[Source](../src/CloudsContext.ts#L125)
 
 ```ts
 class CloudsContext
@@ -210,6 +210,7 @@ Detach borrowed slots before disposal and release the pass separately
 | `lightning` | `LightningState \| null` | `null` | The lightning flash lighting the cloud from inside, or `null` for none. A<br>plain field, not a setter: its parts feed uniforms written every frame, so a<br>flash costs no graph rebuild. Read it only when experimental.lightning is on.<br><br>`position` is ECEF metres and belongs inside the cloud volume. `intensity`<br>is 0 whenever no flash is lit. Never reads a clock: the consumer decides<br>when a flash is, and when its envelope has decayed. |
 | `lightingStudy` | `LightingStudy \| null` | `null` | Controlled lighting research fixture, disabled by default and reference mode.<br>Assigned textures are borrowed and must be disposed by their caller.<br>Static fixtures only: rebuild caches and reassign after changing any inputs.<br>Requires dual HG phase. Rejected prototypes are not production lighting. |
 | `cloudTypes` | `CloudTypes` | `new CloudTypes()` | Regional cloud-type controls, used when `experimental.cloudTypeMap` is on |
+| `globalWeather` | `GlobalWeather` | `new GlobalWeather()` | The world cloudiness map, used when `experimental.globalWeather` is on |
 | `experimental` | `Readonly<ExperimentalCloudOptions>` | `experimentalDefaults` | Renderer experiments. `cloudFrontRefinement`, `distantShapeDetailFade` and<br>`freshTexelBlend` default to true, all others to false. See docs/EXPERIMENTAL.md<br><br>Assign a partial object to preserve other options. Unknown keys and<br>non-boolean values throw. Changes rebuild the graph and reset history |
 | `proceduralWeather` | `ProceduralWeather \| null` | `null` | The generator the flag installed, or null. Read-only on purpose: the<br>pattern and octave counts are graph time, so changing them means building<br>your own and assigning it to `localWeatherTexture` |
 | `lightShafts` | `boolean` | `defaults.lightShafts` | Whether cloud shadow length is marched and read by the aerial consumers |
@@ -265,7 +266,7 @@ Detach borrowed slots before disposal and release the pass separately
 
 ### CloudsPassNode
 
-[Source](../src/CloudsPassNode.ts#L290)
+[Source](../src/CloudsPassNode.ts#L296)
 
 ```ts
 class CloudsPassNode
@@ -319,7 +320,7 @@ The renderer, scene, camera and atmosphere remain caller-owned
 
 ### CloudsOptions
 
-[Source](../src/CloudsPassNode.ts#L159)
+[Source](../src/CloudsPassNode.ts#L165)
 
 ```ts
 interface CloudsOptions
@@ -642,7 +643,7 @@ upstream and assign it (see ADR-009).
 
 ### assertWebGPUSupported
 
-[Source](../src/CloudsPassNode.ts#L263)
+[Source](../src/CloudsPassNode.ts#L269)
 
 ```ts
 assertWebGPUSupported(renderer: unknown): void
@@ -766,7 +767,7 @@ Existing objects to inspect, never a second configuration store
 | [`CLOUD_SHAPE_TEXTURE_SIZE`](../src/constants.ts#L4) | `CLOUD_SHAPE_TEXTURE_SIZE: 128` | See source declaration |
 | [`cloudShadowAtlasResolution`](../src/shadow/cloudShadowNode.ts#L79) | `cloudShadowAtlasResolution(descriptor: CloudShadowDescriptor): Node<"vec2">` | See source declaration |
 | [`CloudShadowAtOptions`](../src/shadow/cloudShadowNode.ts#L32) | `interface CloudShadowAtOptions` | See source declaration |
-| [`CloudShadowDescriptor`](../src/CloudsPassNode.ts#L188) | `interface CloudShadowDescriptor` | See source declaration |
+| [`CloudShadowDescriptor`](../src/CloudsPassNode.ts#L194) | `interface CloudShadowDescriptor` | See source declaration |
 | [`CloudShadowedAtmosphereLightNode`](../src/shadow/CloudShadowedAtmosphereLightNode.ts#L15) | `class CloudShadowedAtmosphereLightNode` | See source declaration |
 | [`CloudShadowNodeDeps`](../src/shadow/cloudShadowNode.ts#L19) | `interface CloudShadowNodeDeps` | See source declaration |
 | [`CloudShadowNodeOptions`](../src/shadow/cloudShadowNode.ts#L27) | `interface CloudShadowNodeOptions` | See source declaration |
@@ -780,14 +781,14 @@ Existing objects to inspect, never a second configuration store
 | [`createGetShadowRadius`](../src/shadow/shadowRadius.ts#L39) | `createGetShadowRadius(deps: ShadowRadiusDeps): FnNode<[Node<"vec3"> \| Vector3], Node<"float">>` | See source declaration |
 | [`createQualityGovernor`](../src/QualityGovernor.ts#L375) | `createQualityGovernor(target: QualityGovernorTarget, options?: QualityGovernorOptions): QualityGovernor` | Create a governor for a target and register it as the target's<br>`qualityGovernor`, which is what `applyReferenceMode` disarms. The governor<br>starts disarmed: call `arm()` to begin, and feed `update(frameMs)` per frame. |
 | [`createSampleCloudShadowOpticalDepth`](../src/shadow/sampleCloudShadowOpticalDepth.ts#L53) | `createSampleCloudShadowOpticalDepth(descriptor: CloudShadowDescriptor, deps: GroundShadowExtraDeps, options?: { shadowSampleCount?: number; }): FnNode<[Node<"vec3"> \| Vector3, number \| Node<"float"> \| Node<"uint">, number \| Node<"float"> \| Node<"uint">], VarNode<"float", ConstNode<"float", number>>>` | See source declaration |
-| [`DebugView`](../src/CloudsContext.ts#L93) | `type DebugView =<br>  \| 'none'<br>  \| 'cascades'<br>  \| 'shadowMap'<br>  \| 'uv'<br>  \| 'sampleCount'<br>  \| 'frontDepth'<br>  \| 'shadowLength'<br>  \| 'velocity'<br>  \| 'marchIntervals'` | Which diagnostic view the resolve pass writes, or `'none'` for the shaded<br>image. A change rebuilds the graph. |
+| [`DebugView`](../src/CloudsContext.ts#L94) | `type DebugView =<br>  \| 'none'<br>  \| 'cascades'<br>  \| 'shadowMap'<br>  \| 'uv'<br>  \| 'sampleCount'<br>  \| 'frontDepth'<br>  \| 'shadowLength'<br>  \| 'velocity'<br>  \| 'marchIntervals'` | Which diagnostic view the resolve pass writes, or `'none'` for the shaded<br>image. A change rebuilds the graph. |
 | [`DEFAULT_LOCAL_WEATHER_URL`](../src/constants.ts#L6) | `DEFAULT_LOCAL_WEATHER_URL: "assets/local_weather.png"` | See source declaration |
 | [`DEFAULT_SHADOW_RADIUS`](../src/shadow/shadowRadius.ts#L20) | `DEFAULT_SHADOW_RADIUS: 3` | See source declaration |
 | [`DEFAULT_SHAPE_DETAIL_URL`](../src/constants.ts#L8) | `DEFAULT_SHAPE_DETAIL_URL: "assets/shape_detail.bin"` | See source declaration |
 | [`DEFAULT_SHAPE_URL`](../src/constants.ts#L7) | `DEFAULT_SHAPE_URL: "assets/shape.bin"` | See source declaration |
 | [`DEFAULT_TURBULENCE_URL`](../src/constants.ts#L9) | `DEFAULT_TURBULENCE_URL: "assets/turbulence.png"` | See source declaration |
 | [`DensityProfileLike`](../src/DensityProfile.ts#L4) | `interface DensityProfileLike` | See source declaration |
-| [`getCloudsContext`](../src/CloudsContext.ts#L1345) | `getCloudsContext(ctx: Record<string, unknown>): CloudsContext` | Read the `CloudsContext` out of a TSL context, for a node that needs<br>the knobs without holding the pass. Throws when the pass is not in the graph,<br>and when two copies of this package are loaded, which is the usual cause of<br>the second message. |
+| [`getCloudsContext`](../src/CloudsContext.ts#L1351) | `getCloudsContext(ctx: Record<string, unknown>): CloudsContext` | Read the `CloudsContext` out of a TSL context, for a node that needs<br>the knobs without holding the pass. Throws when the pass is not in the graph,<br>and when two copies of this package are loaded, which is the usual cause of<br>the second message. |
 | [`GroundShadowExtraDeps`](../src/shadow/sampleCloudShadowOpticalDepth.ts#L41) | `interface GroundShadowExtraDeps` | See source declaration |
 | [`LOCAL_WEATHER_SIZE`](../src/textures/generators.ts#L25) | `LOCAL_WEATHER_SIZE: 512` | See source declaration |
 | [`LocalWeather`](../src/textures/generators.ts#L55) | `class LocalWeather` | See source declaration |
@@ -866,12 +867,13 @@ Existing objects to inspect, never a second configuration store
 | [`evolvingWeatherDefaults`](../src/experimental/evolvingWeather.ts#L73) | `evolvingWeatherDefaults: Readonly<EvolvingWeatherParams>` | See source declaration |
 | [`EvolvingWeatherParams`](../src/experimental/evolvingWeather.ts#L60) | `interface EvolvingWeatherParams` | See source declaration |
 | [`ExperimentalCloudOptions`](../src/experimental/options.ts#L4) | `interface ExperimentalCloudOptions` | See source declaration |
-| [`experimentalDefaults`](../src/experimental/options.ts#L40) | `experimentalDefaults: Readonly<ExperimentalCloudOptions>` | See source declaration |
+| [`experimentalDefaults`](../src/experimental/options.ts#L52) | `experimentalDefaults: Readonly<ExperimentalCloudOptions>` | See source declaration |
 | [`FlashSample`](../src/experimental/lightning.ts#L262) | `interface FlashSample` | See source declaration |
 | [`flashScheduleDefaults`](../src/experimental/lightning.ts#L254) | `flashScheduleDefaults: Readonly<FlashScheduleOptions>` | See source declaration |
 | [`FlashScheduleOptions`](../src/experimental/lightning.ts#L243) | `interface FlashScheduleOptions` | See source declaration |
 | [`FULL_MOON_IRRADIANCE_RATIO`](../src/experimental/moonlight.ts#L16) | `FULL_MOON_IRRADIANCE_RATIO: 0.0000025` | See source declaration |
 | [`generateCirrusStreaks`](../src/experimental/cirrusStreaks.ts#L113) | `generateCirrusStreaks(size?: number, seed?: number): Uint8Array` | See source declaration |
+| [`GlobalWeather`](../src/experimental/globalWeather.ts#L56) | `class GlobalWeather` | See source declaration |
 | [`isCloudTypePresetName`](../src/experimental/cloudTypePresets.ts#L260) | `isCloudTypePresetName(value: unknown): value is CloudTypePresetName` | See source declaration |
 | [`isScenePresetName`](../src/experimental/scenePresets.ts#L522) | `isScenePresetName(value: unknown): value is ScenePresetName` | See source declaration |
 | [`LightningParams`](../src/experimental/lightning.ts#L39) | `interface LightningParams` | See source declaration |
@@ -906,8 +908,8 @@ Existing objects to inspect, never a second configuration store
 
 | Export | Signature | Description |
 | --- | --- | --- |
-| [`applyPortDefaults`](../src/referenceMode.ts#L140) | `applyPortDefaults(ctx: CloudsContext): boolean` | See source declaration |
-| [`applyReferenceMode`](../src/referenceMode.ts#L107) | `applyReferenceMode(ctx: CloudsContext): boolean` | See source declaration |
+| [`applyPortDefaults`](../src/referenceMode.ts#L144) | `applyPortDefaults(ctx: CloudsContext): boolean` | See source declaration |
+| [`applyReferenceMode`](../src/referenceMode.ts#L111) | `applyReferenceMode(ctx: CloudsContext): boolean` | See source declaration |
 | [`CameraUniforms`](../src/CameraUniforms.ts#L20) | `class CameraUniforms` | See source declaration |
 | [`cpuBlendCloudTypeParameter`](../src/experimental/cloudTypeMap.ts#L390) | `cpuBlendCloudTypeParameter(base: [number, number, number, number], morph: number, param: CloudTypeParam, anchors: readonly CloudTypeArchetype[]): [number, number, number, number]` | See source declaration |
 | [`cpuCloudShadowTransmittance`](../src/shadow/cloudShadowNode.ts#L88) | `cpuCloudShadowTransmittance(opticalDepth: number): number` | See source declaration |
@@ -921,11 +923,11 @@ Existing objects to inspect, never a second configuration store
 | [`LayerUniforms`](../src/layerUniforms.ts#L13) | `interface LayerUniforms` | See source declaration |
 | [`moonlightCPU`](../src/experimental/moonlight.ts#L47) | `moonlightCPU(sunDirection: Vector3, moonDirection: Vector3, cameraPositionECEF: Vector3, gain: number, color: Vector3, out: { lightDirection: Vector3; irradianceRatio: Vector3; }): { blend: number; illuminated: number; }` | See source declaration |
 | [`PORT_DEFAULT_LIGHT_SHAFTS_HALF_RESOLUTION`](../src/referenceMode.ts#L19) | `PORT_DEFAULT_LIGHT_SHAFTS_HALF_RESOLUTION: true` | See source declaration |
-| [`REFERENCE_MODE`](../src/referenceMode.ts#L72) | `REFERENCE_MODE: ReferenceModePins` | See source declaration |
-| [`REFERENCE_MODE_PORT_ONLY_PATHS`](../src/referenceMode.ts#L83) | `REFERENCE_MODE_PORT_ONLY_PATHS: readonly string[]` | See source declaration |
+| [`REFERENCE_MODE`](../src/referenceMode.ts#L76) | `REFERENCE_MODE: ReferenceModePins` | See source declaration |
+| [`REFERENCE_MODE_PORT_ONLY_PATHS`](../src/referenceMode.ts#L87) | `REFERENCE_MODE_PORT_ONLY_PATHS: readonly string[]` | See source declaration |
 | [`REFERENCE_SHADOW_UPDATE_INTERVAL`](../src/referenceMode.ts#L24) | `REFERENCE_SHADOW_UPDATE_INTERVAL: 1` | See source declaration |
-| [`referenceModePins`](../src/referenceMode.ts#L94) | `referenceModePins(ctx: CloudsContext): ReferenceModePins` | See source declaration |
-| [`ReferenceModePins`](../src/referenceMode.ts#L64) | `interface ReferenceModePins` | See source declaration |
+| [`referenceModePins`](../src/referenceMode.ts#L98) | `referenceModePins(ctx: CloudsContext): ReferenceModePins` | See source declaration |
+| [`ReferenceModePins`](../src/referenceMode.ts#L68) | `interface ReferenceModePins` | See source declaration |
 | [`shadowRadiusFromFootprintCPU`](../src/shadow/shadowRadius.ts#L111) | `shadowRadiusFromFootprintCPU(sizePx: number, shadowRadius?: number): number` | See source declaration |
 | [`twilightBlendCPU`](../src/experimental/moonlight.ts#L25) | `twilightBlendCPU(sunElevation: number): number` | See source declaration |
 | [`updateLayerUniforms`](../src/layerUniforms.ts#L156) | `updateLayerUniforms(uniforms: LayerUniforms, ctx: CloudsContext): void` | See source declaration |
@@ -1175,6 +1177,10 @@ Source: `experimentalDefaults`. Changing an option rebuilds the graph and invali
 | `cirrusDeck` | `false` | [Behavior and cost](EXPERIMENTAL.md#cirrusdeck) |
 | `shadowRoundRobin` | `false` | [Behavior and cost](EXPERIMENTAL.md#shadowroundrobin) |
 | `freshTexelBlend` | `true` | [Behavior and cost](EXPERIMENTAL.md#freshtexelblend) |
+| `spanStepCap` | `false` | [Behavior and cost](EXPERIMENTAL.md#spanstepcap) |
+| `stableGlobeUv` | `false` | [Behavior and cost](EXPERIMENTAL.md#stableglobeuv) |
+| `globalWeather` | `false` | [Behavior and cost](EXPERIMENTAL.md#globalweather) |
+| `sunwardLightCache` | `false` | [Behavior and cost](EXPERIMENTAL.md#sunwardlightcache) |
 
 ### Quality presets
 

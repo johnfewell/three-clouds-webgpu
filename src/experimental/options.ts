@@ -35,6 +35,18 @@ export interface ExperimentalCloudOptions {
   // Under temporalUpscale, blends the just-rendered texel with its clipped
   // history instead of writing it raw, which removes a 4 pixel dot grid
   freshTexelBlend: boolean
+  // Limits the march step to a fraction of the ray's span through the cloud
+  // shell, so a far camera above the clouds still samples inside them
+  spanStepCap: boolean
+  // Computes the weather tile coordinate without the cancellation that leaves
+  // a hard line through the clouds along longitudes 0, 90, 180 and -90
+  stableGlobeUv: boolean
+  // Reads context.globalWeather's world map of cloudiness in place of the one
+  // coverage value. Needs a map set, without one it changes no pixel
+  globalWeather: boolean
+  // Caches a 4 km sunward optical-depth integral in a local 128x128x64 volume
+  // updated every 4 frames and double-buffered, fading to native at edges
+  sunwardLightCache: boolean
 }
 
 export const experimentalDefaults: Readonly<ExperimentalCloudOptions> =
@@ -68,7 +80,11 @@ export const experimentalDefaults: Readonly<ExperimentalCloudOptions> =
     // Promoted 2026-11-14: picked blind twice by
     // the operator, with no measurable frame-time cost on the Mac mini
     // Reference mode pins it off, so the parity ladder is unaffected
-    freshTexelBlend: true
+    freshTexelBlend: true,
+    spanStepCap: false,
+    stableGlobeUv: false,
+    globalWeather: false,
+    sunwardLightCache: false
   })
 
 // Options that build a separate graph or run host dispatch without modifying

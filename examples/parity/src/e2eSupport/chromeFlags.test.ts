@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { table } from '../../../../test/helpers/cpuTwin'
 import {
   chromiumLaunchOptions,
-  PLAYWRIGHT_DEFAULT_ENABLE_FEATURES
+  PLAYWRIGHT_DEFAULT_ENABLE_FEATURES,
+  qualificationBrowser
 } from './chromeFlags.mjs'
 
 const enableSwitches = (args: readonly string[]) =>
@@ -73,5 +74,31 @@ describe('PLAYWRIGHT_DEFAULT_ENABLE_FEATURES', () => {
       { field: 'switch values found', expected: 1, actual: found.length }
     ])
     expect(found).toEqual([PLAYWRIGHT_DEFAULT_ENABLE_FEATURES.join(',')])
+  })
+})
+
+describe('qualificationBrowser', () => {
+  it('launches the windowless bundled Chromium unless a channel is asked for', () => {
+    const bundled = { channel: 'chromium', headless: true }
+    const rows = [
+      { env: {}, expected: bundled },
+      { env: { PARITY_QUALIFY_CHANNEL: '' }, expected: bundled },
+      {
+        env: { PARITY_QUALIFY_CHANNEL: 'chrome' },
+        expected: { channel: 'chrome', headless: false }
+      }
+    ]
+    table(
+      'qualificationBrowser',
+      rows.map(row => ({ ...row, actual: qualificationBrowser(row.env) }))
+    )
+    for (const row of rows)
+      expect(qualificationBrowser(row.env)).toEqual(row.expected)
+  })
+
+  it('refuses a channel it does not know', () => {
+    expect(() =>
+      qualificationBrowser({ PARITY_QUALIFY_CHANNEL: 'firefox' })
+    ).toThrow(/unknown channel/)
   })
 })

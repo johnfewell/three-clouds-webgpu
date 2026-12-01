@@ -901,10 +901,10 @@ describe('CloudsPassNode shadow wiring', () => {
     expect(source).toContain('buildCascadeSetup')
     expect(source).toContain('createSampleWeather(')
     const shadowCallMatch = source.match(
-      // shadow = true, then the optional layer structure, then the weather
-      // sampler (or the zero read with no caster), convective deps and the
-      // cloud-type morph. Lazy, not [^)]*: the seams bring their own parens
-      /createSampleWeather\([\s\S]*?true\s*(,\s*ctx\.cloudLayers\.structure\s*)?(,\s*(host\.weatherEvolution\.build\([^)]*\)|maskedOut \? \(\) => vec4\(0\) : evolution)\s*)?(,\s*host\.convectiveDeps\(ctx, layerU, paramU\)\s*)?(,\s*cloudTypes\s*)?\)/
+      // shadow = true, then the optional seams in argument order: structure,
+      // weather sampler (or the zero read), convective deps, cloud types and
+      // the world map. Lazy, not [^)]*: the seams bring their own parens
+      /createSampleWeather\([\s\S]*?true\s*(,\s*ctx\.cloudLayers\.structure\s*)?(,\s*(host\.weatherEvolution\.build\([^)]*\)|maskedOut \? \(\) => vec4\(0\) : evolution)\s*)?(,\s*host\.convectiveDeps\(ctx, layerU, paramU\)\s*)?(,\s*cloudTypes\s*)?(,\s*globalCoverage\(ctx\)\s*)?\)/
     )
     expect(shadowCallMatch).not.toBeNull()
     const passSource = await import('fs').then(fs =>

@@ -77,6 +77,7 @@ import {
   type RainShaftUniforms
 } from './experimental/rainShafts'
 import { StaticModeTracker } from './experimental/staticMode'
+import { SunwardLightCache } from './experimental/sunwardLightCache'
 import { WindHistory } from './experimental/WindHistory'
 import {
   createLayerUniforms,
@@ -98,12 +99,17 @@ import {
 } from './parameterUniforms'
 import { CloudsCompositeNode, CloudsTextureNode } from './pass/compositeNodes'
 import { resolveDebugColor } from './pass/debugViews'
-import { hashGraphFlags, supportsQuadOperations } from './pass/graphKey'
+import {
+  hashGraphFlags,
+  supportsQuadOperations,
+  supportsR16FloatStorage
+} from './pass/graphKey'
 import {
   applyMarchFragmentNode,
   buildFragmentDeps,
   buildMarchFactories,
   buildSceneDepthNode,
+  buildSunwardDensityDeps,
   type MarchGraphHost
 } from './pass/marchGraph'
 import { buildShadowPassGraph, type ShadowGraphHost } from './pass/shadowGraph'
@@ -376,6 +382,7 @@ export class CloudsPassNode extends Node {
   private _historyInvalid = true
   private readonly _windHistory = new WindHistory()
   private readonly _staticTracker = new StaticModeTracker()
+  private readonly _sunwardLightCache = new SunwardLightCache()
   private _convectiveUniforms: ConvectiveUniforms | null = null
   private _rainShaftUniforms: RainShaftUniforms | null = null
   // The deck's uniforms and its generated default texture, both made the first
@@ -799,7 +806,10 @@ export class CloudsPassNode extends Node {
     if (!shadowOnly) return false
     if (this.shadowPrepared(renderer, camera)) return true
     if (this.graphNeedsRebuild()) {
-      this.buildGraph(renderer.hasFeature('subgroups'))
+      this.buildGraph(
+        renderer.hasFeature('subgroups'),
+        renderer.hasFeature('texture-formats-tier1')
+      )
     }
     return false
   }
@@ -811,6 +821,9 @@ export class CloudsPassNode extends Node {
   ): void {
     const ctx = this.cloudsContext
     this.preparedShadowFrame = -1
+    if (ctx.experimental.sunwardLightCache) {
+      this._sunwardLightCache.update(renderer, ctx, camera)
+    }
     renderer.setRenderTarget(this.layerRT)
     this.mesh.render(renderer)
 
@@ -843,6 +856,7 @@ export class CloudsPassNode extends Node {
     // own needsRender flag, so the unconditional per-frame call becomes a no-op
     if (this._assetsReady && ctx.renderProceduralTextures(renderer)) {
       this._staticTracker.reset()
+      this._sunwardLightCache.invalidate()
     }
 
     if (!this.renderingEnabled || camera == null) {
@@ -1018,10 +1032,13 @@ export class CloudsPassNode extends Node {
       this.preparedShadowVersion === this.cloudsContext.graphVersion
     )
       return this.layerNode
-    return this.buildGraph(supportsQuadOperations(builder))
+    return this.buildGraph(
+      supportsQuadOperations(builder),
+      supportsR16FloatStorage(builder)
+    )
   }
 
-  private buildGraph(quadOperations: boolean): Node {
+  private buildGraph(quadOperations: boolean, storageR16Float = false): Node {
     const ctx = this.cloudsContext
     const graphRebuild = this.lastBuiltVersion >= 0 && this.graphNeedsRebuild()
 
@@ -1040,6 +1057,8 @@ export class CloudsPassNode extends Node {
     const paramU = this._parameterUniforms
 
     updateLayerUniforms(layerU, ctx)
+
+    this.buildSunwardLightCache(ctx, marchU, layerU, paramU, storageR16Float)
 
     const {
       marchClouds,
@@ -1120,8 +1139,30 @@ export class CloudsPassNode extends Node {
       rainShaftDeps: (ctx, layerU, paramU) =>
         this.rainShaftDeps(ctx, layerU, paramU),
       lightningUniforms: this.lightningUniforms(this.cloudsContext),
-      cirrusDeckUniforms: ctx => this.cirrusDeckUniforms(ctx)
+      cirrusDeckUniforms: ctx => this.cirrusDeckUniforms(ctx),
+      sunwardLightCache: this._sunwardLightCache.lookup
     }
+  }
+
+  private buildSunwardLightCache(
+    ctx: CloudsContext,
+    marchU: MarchUniforms,
+    layerU: LayerUniforms,
+    paramU: ParameterUniforms,
+    storageR16Float: boolean
+  ): void {
+    if (!ctx.experimental.sunwardLightCache) {
+      this._sunwardLightCache.clear()
+      return
+    }
+    const deps = buildSunwardDensityDeps(
+      ctx,
+      marchU,
+      layerU,
+      paramU,
+      this.marchGraphHost()
+    )
+    this._sunwardLightCache.buildGraph(deps, storageR16Float)
   }
 
   // The env bake is a second graph, not a variant of this one: its own step
@@ -1978,6 +2019,7 @@ export class CloudsPassNode extends Node {
 
   private _resetHistoryImpl(): void {
     this._staticTracker.reset()
+    this._sunwardLightCache.reset()
     this.preparedShadowFrame = -1
     this._windHistory.reset()
     // The shadow length shares the colour pair (one resolve pass, two
@@ -2120,6 +2162,7 @@ export class CloudsPassNode extends Node {
     this._litShadowAtlas?.dispose()
     this.weatherEvolution.dispose()
     this.environment.dispose()
+    this._sunwardLightCache.dispose()
     this.material.dispose()
     this.shadowMaterial.dispose()
     this.shadowResolveMaterial.dispose()

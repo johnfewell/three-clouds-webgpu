@@ -62,3 +62,12 @@ export function supportsQuadOperations(builder: NodeBuilder): boolean {
   }
   return renderer.hasFeature?.('subgroups') === true
 }
+
+// Single-channel r16float storage textures need texture-formats-tier1. Without
+// it the sunward light cache falls back to core-compatible rgba16float
+export function supportsR16FloatStorage(builder: NodeBuilder): boolean {
+  const renderer = builder.renderer as unknown as {
+    hasFeature?: (name: string) => boolean
+  }
+  return renderer.hasFeature?.('texture-formats-tier1') === true
+}

@@ -5,6 +5,17 @@ Notable changes to `three-clouds-webgpu`, the WebGPU/TSL port of
 describe candidate tarballs; earlier entries describe historical or unreleased
 work.
 
+## 0.1.0-alpha.10
+
+- Add opt-in 4 km sunward lighting for nearby cloud decks. Enable it with
+  `cloudsContext.experimental = { sunwardLightCache: true }`. It samples cloud
+  density toward the sun to give illuminated crests and sheltered faces more
+  depth. Distant clouds continue to use the native lighting.
+- The cache uses 6 MiB on WebGPU devices with single-channel half-float
+  storage and 24 MiB with the portable fallback. On the 960 × 540 sunset
+  flight on Apple Metal, enabling it added 2.8 ms to the median GPU frame.
+  The feature defaults to off.
+
 ## 0.1.0-alpha.9
 
 - Fix a grid of dots, one every 4 pixels, on clouds under `temporalUpscale`,

@@ -172,7 +172,11 @@ describe('the harness carries reference mode on every case', () => {
       staticMode: false,
       cirrusDeck: false,
       shadowRoundRobin: false,
-      freshTexelBlend: false
+      freshTexelBlend: false,
+      spanStepCap: false,
+      stableGlobeUv: false,
+      globalWeather: false,
+      sunwardLightCache: false
     }
     const fresh = new CloudsContext()
     // the premise, so the assertions below are not passing over nothing: the

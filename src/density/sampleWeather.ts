@@ -13,6 +13,7 @@ import {
   type CloudTypeBlendNodes
 } from '../experimental/cloudTypeMap'
 import type { ConvectiveDeps } from '../experimental/convectiveProfile'
+import type { GlobalCoverage } from '../experimental/globalWeather'
 import { cpuShapeAltering, shapeAlteringFunction } from './shapeAltering'
 
 const rgbaToXyzw: Record<string, string> = {
@@ -53,6 +54,33 @@ export type WeatherSampler = (
   mipLevel: Node<'float'>
 ) => Node<'vec4'>
 
+// The weather function as the marches hold it. position is passed only to a
+// sampler built with a world map, see sampleWeatherAt
+export type SampleWeatherFn = (
+  uv: Node<'vec2'>,
+  height: Node<'float'>,
+  mipLevel: Node<'float'>,
+  heightFraction?: Node<'vec4'>,
+  position?: Node<'vec3'>
+) => Node<'vec4'>
+
+const positionReaders = new WeakSet<object>()
+
+// graph-time: the extra argument is emitted only for a sampler that reads it,
+// so every other graph keeps its four-parameter function
+export function sampleWeatherAt(
+  sampleWeather: SampleWeatherFn,
+  uv: Node<'vec2'>,
+  height: Node<'float'>,
+  mipLevel: Node<'float'>,
+  heightFraction: Node<'vec4'>,
+  position: Node<'vec3'>
+): Node<'vec4'> {
+  return positionReaders.has(sampleWeather)
+    ? sampleWeather(uv, height, mipLevel, heightFraction, position)
+    : sampleWeather(uv, height, mipLevel, heightFraction)
+}
+
 export function createSampleWeather(
   localWeatherTexture: TextureNode,
   localWeatherRepeat: Node<'vec2'>,
@@ -73,17 +101,26 @@ export function createSampleWeather(
   convective: ConvectiveDeps | null = null,
   // Opt-in regional cloud-type map. Absent means every lane reads
   // the base uniform, which is the reference graph exactly
-  cloudTypes?: CloudTypeBlendNodes
-) {
-  return Fn(
+  cloudTypes?: CloudTypeBlendNodes,
+  // Opt-in world cloudiness map. Absent means the
+  // uniform coverage everywhere, which is the reference graph exactly
+  globalCoverage?: GlobalCoverage
+): SampleWeatherFn {
+  const sampleWeather = Fn(
     // heightFractionIn: the step's height fraction when the caller already
     // computed it, one .toVar() per step. Computed here when it is absent
-    ([uv, height, mipLevel, heightFractionIn]: [
+    ([uv, height, mipLevel, heightFractionIn, position]: [
       Node<'vec2'>,
       Node<'float'>,
       Node<'float'>,
-      Node<'vec4'>?
+      Node<'vec4'>?,
+      Node<'vec3'>?
     ]) => {
+      const localCoverage =
+        globalCoverage != null && position != null
+          ? globalCoverage(coverage, position).toVar()
+          : coverage
+
       const heightFraction =
         heightFractionIn ??
         remapClamp(vec4(height), minLayerHeights, maxLayerHeights)
@@ -133,14 +170,14 @@ export function createSampleWeather(
       }
 
       const heightScale = shapeAlteringFunction(heightFraction, biases)
-      let factor = vec4(1).sub(coverage.mul(heightScale))
+      let factor = vec4(1).sub(localCoverage.mul(heightScale))
       // Opt-in coverage concentration. A threshold of 1 admits nothing the map
       // holds, so a masked-out location erases every lane at once. The whole
       // drop carries the lane's height weight, so it floors nothing
       if (convective != null) {
         const cells = convective.cellMask(uv)
         factor = vec4(1).sub(
-          cells.mul(heightScale).mul(coverage.add(convective.cellDensity))
+          cells.mul(heightScale).mul(localCoverage.add(convective.cellDensity))
         )
       }
       const density = remapClamp(
@@ -157,7 +194,9 @@ export function createSampleWeather(
 
       return zeroInactiveLanes(density, structure.active)
     }
-  )
+  ) as unknown as SampleWeatherFn
+  if (globalCoverage != null) positionReaders.add(sampleWeather)
+  return sampleWeather
 }
 
 export function cpuSampleWeather(

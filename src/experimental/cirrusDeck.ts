@@ -22,7 +22,7 @@ import {
 } from 'three/tsl'
 import type { Node, StructNode, TextureNode, UniformNode } from 'three/webgpu'
 
-import { getGlobeUv } from '../density/globeUv'
+import { globeUvFor } from '../density/globeUv'
 import { phaseFunctionTSL } from '../lighting/phaseFunction'
 import { RECIPROCAL_PI4 } from '../lighting/sunSkyLight'
 import { rayIntersectsGround } from '../march/intersections'
@@ -187,6 +187,8 @@ export function pixelAngle(camera: Camera, height: number): number {
 }
 
 export interface CirrusDeckDeps {
+  // experimental.stableGlobeUv. Unset is the reference coordinate
+  stableGlobeUv?: boolean
   uniforms: CirrusDeckUniforms
   bottomRadius: Node<'float'>
   sunDirection: Node<'vec3'>
@@ -266,7 +268,9 @@ function createCirrusDeckShade(deps: CirrusDeckDeps) {
       // Explicit LOD: derivative-free, so it is defined in any control flow
       // and does not blow up across the globe uv's cube seams
       const lod = log2(max(tv.x.mul(uniforms.lodScale).div(sqrt(cosine)), 1))
-      const uv = getGlobeUv(position).mul(uniforms.repeat).add(uniforms.offset)
+      const uv = globeUvFor(deps.stableGlobeUv)(position)
+        .mul(uniforms.repeat)
+        .add(uniforms.offset)
       const coverage = uniforms.map.sample(uv).level(lod).r
       const alpha = coverage.mul(uniforms.strength).mul(tv.y).clamp(0, 1)
 

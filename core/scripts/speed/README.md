@@ -99,3 +99,9 @@ mixed with them:
   (`~/ride-gpu2/.lock`).
 - The bench runs a visible Chrome on the desktop session; it will not produce
   the same numbers headless.
+
+The fleet helpers live in `core/scripts/speed/fleet`. Lock owners, heavy slots and
+cooldowns share `~/.local/state/three-clouds-webgpu/bench` on each host.
+All users of a shared GPU must use the same scheduler. On an existing fleet,
+switch all runners together while the GPU is idle. The helpers refuse to create
+a second lock while the old scheduler is installed.

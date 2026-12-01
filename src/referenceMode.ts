@@ -45,7 +45,11 @@ export const REFERENCE_EXPERIMENTAL: Readonly<ExperimentalCloudOptions> =
     staticMode: false,
     cirrusDeck: false,
     shadowRoundRobin: false,
-    freshTexelBlend: false
+    freshTexelBlend: false,
+    spanStepCap: false,
+    stableGlobeUv: false,
+    globalWeather: false,
+    sunwardLightCache: false
   })
 
 // Every shape control is zero: the original has none of the four. Written out

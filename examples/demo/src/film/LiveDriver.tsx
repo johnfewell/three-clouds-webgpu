@@ -41,6 +41,8 @@ export interface LiveOptions {
   fov: number
   // Degrees clockwise from the shot's frame direction; 0 looks straight at it
   heading: number
+  // Opt-in 4 km sunward optical-depth cache (?sunwardLightCache=1)
+  sunwardLightCache: boolean
 }
 
 interface LiveDriverProps {
@@ -70,7 +72,10 @@ export function liveOptionsFromParams(
     bob: num('bob', 60),
     pitch: num('pitch', first?.pitch ?? -2),
     fov: num('fov', first?.fov ?? 55),
-    heading: num('fh', 0)
+    heading: num('fh', 0),
+    sunwardLightCache:
+      (params.get('sunwardLightCache') ??
+        import.meta.env.VITE_SUNWARD_LIGHT_CACHE) === '1'
   }
 }
 
@@ -193,14 +198,20 @@ export const LiveDriver: FC<LiveDriverProps> = ({
     cloudsContext.experimental = {
       ...cloudsContext.experimental,
       cloudEnvironment: shot.ground === 'ocean',
-      evolvingWeather: shot.evolvingWeather !== false
+      evolvingWeather: shot.evolvingWeather !== false,
+      ...(options.sunwardLightCache
+        ? { sunwardLightCache: true, windReprojection: true }
+        : {})
     }
     if (shot.evolvingWeather !== false) {
       cloudsContext.evolvingWeather = {
         ...evolvingWeatherDefaults,
         windSpeed: 15,
         cellLifetime: 180,
-        lifeStrength: 0.5,
+        lifeStrength:
+          options.sunwardLightCache && shot.id === 'above-the-deck-sunset'
+            ? 0.06
+            : 0.5,
         ...shot.evolvingWeather
       }
     }

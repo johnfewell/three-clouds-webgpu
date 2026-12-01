@@ -26,8 +26,9 @@ import { MathNode, type Node } from 'three/webgpu'
 
 import { raySpheresIntersections } from '@takram/three-geospatial/webgpu'
 
-import { getGlobeUv } from '../density/globeUv'
+import { globeUvFor, type GlobeUvFn } from '../density/globeUv'
 import { computeMediaOutputs } from '../density/sampleShape'
+import { sampleWeatherAt, type SampleWeatherFn } from '../density/sampleWeather'
 import {
   insideLayerIntervals,
   insideLayerIntervalsCPU
@@ -146,12 +147,9 @@ export function buildCascadeSetup(
 }
 
 export interface OpticalDepthMarchDeps {
-  sampleWeather: (
-    uv: Node<'vec2'>,
-    height: Node<'float'>,
-    mipLevel: Node<'float'>,
-    heightFraction?: Node<'vec4'>
-  ) => Node<'vec4'>
+  // experimental.stableGlobeUv. Unset is the reference coordinate
+  stableGlobeUv?: boolean
+  sampleWeather: SampleWeatherFn
   sampleMedia: (
     weatherDensity: Node<'vec4'>,
     weatherHeightFraction: Node<'vec4'>,
@@ -179,6 +177,7 @@ export interface OpticalDepthMarchDeps {
 }
 
 export function createOpticalDepthMarch(deps: OpticalDepthMarchDeps) {
+  const globeUv: GlobeUvFn = globeUvFor(deps.stableGlobeUv)
   const {
     sampleWeather,
     sampleMedia,
@@ -227,7 +226,7 @@ export function createOpticalDepthMarch(deps: OpticalDepthMarchDeps) {
       const transmittanceSum = float(0).toVar()
       const sampleCount = float(0).toVar()
 
-      const uv = getGlobeUv(position)
+      const uv = globeUv(position)
       // One height fraction for weather and media, as sampleWeather does
       // computed its own before, so this is reuse, not extra work
       const heightFraction = remapClamp(
@@ -235,7 +234,14 @@ export function createOpticalDepthMarch(deps: OpticalDepthMarchDeps) {
         minLayerHeights,
         maxLayerHeights
       ).toVar()
-      const weather = sampleWeather(uv, height, mipLevel, heightFraction)
+      const weather = sampleWeatherAt(
+        sampleWeather,
+        uv,
+        height,
+        mipLevel,
+        heightFraction,
+        position
+      )
       const anyDensity = weather.x
         .greaterThan(minDensity)
         .or(weather.y.greaterThan(minDensity))

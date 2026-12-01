@@ -24,7 +24,7 @@ import {
   createOpticalDepthMarch
 } from '../shadow/opticalDepthMarch'
 import { buildShadowVelocity } from '../shadow/shadowResolve'
-import { cloudTypeBlend } from './marchGraph'
+import { cloudTypeBlend, globalCoverage } from './marchGraph'
 import type { ShadowPassUniforms } from './shadowUniforms'
 import { SHADOW_ATLAS, SHADOW_VELOCITY, shadowPassOutput } from './targets'
 
@@ -88,7 +88,8 @@ export function buildShadowPassGraph(
     ctx.cloudLayers.structure,
     maskedOut ? () => vec4(0) : evolution,
     host.convectiveDeps(ctx, layerU, paramU),
-    cloudTypes
+    cloudTypes,
+    globalCoverage(ctx)
   )
 
   const shadowMedia = createSampleMedia(
@@ -122,6 +123,7 @@ export function buildShadowPassGraph(
   )
 
   const marchOD = createOpticalDepthMarch({
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
     sampleWeather: shadowWeather,
     sampleMedia: shadowMedia,
     bottomRadius: marchU.bottomRadius,

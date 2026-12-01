@@ -255,6 +255,10 @@ One add and one `max` per media sample. Nothing else in the graph moves.
 | `cirrusDeck` | `false` | One texture read, two ray-sphere tests and one atmosphere irradiance and transfer read per march fragment | A thin streaky cirrus sheet at 10 km behind the volumetric clouds, lit by the sun through the atmosphere |
 | `shadowRoundRobin` | `false` | None: it removes work, a per-update CPU check and one layer copy per reused cascade | Each shadow update marches one cascade instead of all of them, cutting the shadow march by up to the cascade count |
 | `freshTexelBlend` | `true` | One history sample and one variance clip on the one pixel in sixteen that used to skip them | The dot every 4 pixels that shows on soft cloud at 1:1 pixels is reduced to about a third |
+| `spanStepCap` | `false` | More march steps on rays that look steeply down from far above the clouds. Not yet measured | Clouds stay solid from 100 km up and stay visible from orbit, where the original march steps over them |
+| `stableGlobeUv` | `false` | None expected: the same number of square roots, one `sign` fewer. Not measured | Removes a hard line with streaks that runs through the clouds along longitudes 0, 90, 180 and -90 |
+| `globalWeather` | `false` | One extra texture read, one `atan` and one `asin` per weather sample in the cloud march and the shadow march. Not yet measured | Cloud cover follows a world map: cloudy and clear regions from orbit, and weather that changes as the camera travels |
+| `sunwardLightCache` | `false` | Two 128×128×64 3D compute dispatches every fourth frame (`6 MiB` as `r16float` under `texture-formats-tier1`, `24 MiB` as `rgba16float` fallback) plus two filtered 3D reads per shaded march step | Blends a 4,096 m sunward integral into native lighting within a camera-following 16.384 km volume |
 
 ## `cloudFrontRefinement`
 
@@ -1693,6 +1697,187 @@ sweep. Ordinary pixels also became smoother (1.23 to 0.56 under wind), which
 is less noise and may also be less fine detail. The weight of 0.25 was picked
 blind by the operator over 1, 0.5, 0.125 and 0. On by default since 2026-11-14,
 and pinned off by reference mode, because the original has no such blend.
+
+## `spanStepCap`
+
+### What it does
+
+The march starts with a step of `minStepSize` plus one percent of the distance
+to the first cloud shell, which keeps distant clouds cheap from the ground. For
+a camera far above the clouds looking down, that step outgrows the layers:
+about 1 km at 100 km up, 4 km at 400 km and 30 km at 3000 km, against default
+layers that span 750 m to 8 km. A ray then lands one sample or none in the
+clouds. They turn faint by 100 km and are gone by 3000 km.
+
+With this option a ray whose starting step is longer than one forty-eighth of
+its span through the cloud shell has every step, and every skip over empty
+space, capped at that length. Straight down through the default layers that is
+about 150 m. Every other ray marches exactly as before, which covers views
+from inside or below the clouds and toward the horizon, where the span is long.
+The strength was picked by the operator from 24, 48 and 96 on a blind page.
+
+### Cost
+
+Rays that look steeply down from far above take more steps. The frame cost has
+not been measured yet.
+
+### Trade-offs
+
+A stronger cap finds more cloud, so 48 steps still under-samples thin cloud.
+From about 20 km up, looking down, the clouds read slightly fuller than before.
+The repeating weather tile is not addressed: from orbit it shows as a regular
+pattern.
+
+## `stableGlobeUv`
+
+### What it does
+
+The weather texture is wrapped onto the globe through a cube. On each cube
+face the horizontal coordinate is computed as the square root of a difference
+of two numbers near 1.5, and that difference reaches zero on the face's centre
+line: longitudes 0, 90, 180 and -90, and the matching lines on the two polar
+faces. In 32-bit arithmetic the result is exactly zero for about 1.5 km either
+side of the line at 35 degrees latitude and several hundred metres wrong out
+to 5 km. Every position in that band reads the same column of the weather
+texture, so a hard straight edge with vertical streaks runs through the
+clouds.
+
+With this option the coordinate is computed as a quotient that is the same
+value algebraically and has no cancellation. In the same 32-bit arithmetic it
+is within a millimetre near the line.
+
+### Cost
+
+The same number of square roots and one `sign` fewer per coordinate. The frame
+cost has not been measured.
+
+### Trade-offs
+
+Away from the centre lines the two forms agree to within a few metres on the
+ground, so clouds elsewhere do not move visibly. Within a few kilometres of a
+line the clouds change, because what was there before was wrong. The seams
+between cube faces, at longitudes 45, 135 and so on, are a separate problem
+and are not addressed.
+## `globalWeather`
+
+### What it does
+
+`coverage` is one number, so the whole planet has the same amount of cloud.
+With this option the march reads a world map of cloudiness at every weather
+sample and uses it in place of `coverage`. The local weather texture still
+shapes the individual clouds, so close-up looks keep their character.
+
+```ts
+context.experimental = { globalWeather: true }
+context.globalWeather.setTexture(map)
+context.globalWeather.minCoverage = 0.2
+context.globalWeather.maxCoverage = 0.5
+```
+
+The map is a 2D texture in longitude and latitude layout: longitude -180 at
+the left edge, +180 at the right, north at the top when loaded with the
+default `flipY`. Only the red channel is read, 0 for clear and 1 for the
+cloudiest. `setTexture` sets the map's horizontal wrap to repeat. A 2048 by
+1024 map is about 20 km per texel at the equator.
+
+`minCoverage` and `maxCoverage` set the `coverage` that map values 0 and 1
+stand for. `coverage` responds steeply: 0.5 is heavy broken cloud from the
+ground and 0.6 is a featureless deck, so a range near 0.2 to 0.5 keeps every
+region looking like weather.
+`influence` blends between `coverage` (0) and the map (1). These and the
+texture are uniforms: changing them, or swapping the map, rebuilds nothing.
+
+The map fades in with camera height. Below `fadeStartHeight` (15 km) it has no
+effect and the sky is the one `coverage` gives; from `fadeEndHeight` (150 km)
+up it has its full influence. On two blind pages the map was picked in every
+view from 400 km up and the uniform sky in every view at 10 km and below. Set
+both heights to 0 for the map at full influence from every height, which is
+what makes the weather differ from place to place on the ground.
+
+With no map set the option changes no pixel. The package ships no map. The
+examples carry one made by `scripts/generate-global-weather.mjs`, a seeded
+generator that draws climate belts, wandering fronts and storm systems.
+
+### Cost
+
+Per weather sample: one read of the map at a fixed mip level, one `atan`, one
+`asin`, a multiply-add and a `mix`. It applies in the cloud march, the sun
+march and the shadow march. The frame cost has not been measured yet.
+
+### Trade-offs
+
+With the default fade the sky on the ground is the same everywhere, and the
+amount of cloud shifts during a descent between the two heights. The map sets
+how much cloud there is, not what the clouds look like. Inside a
+cloudy region the local weather texture still repeats every 100 km or so,
+which shows from orbit as a regular grain. Texels crowd together at the poles.
+The shadow map still covers only the area near the camera, so from orbit its
+edge shows as a square of shadowed cloud. Rain shafts and the cirrus deck do
+not read the map.
+
+## `sunwardLightCache`
+
+### What it does
+
+The native primary march estimates direct sunlight attenuation with a short
+secondary march toward the sun (`maxIterationCountToSun`), which truncates
+self-shadowing across thick or low-sun cloud decks. With `sunwardLightCache`
+enabled, the pass maintains a camera-following 3D cache (`128 × 128 × 64`,
+`16.384 km` horizontal width, `128 m` horizontal spacing, dynamic vertical
+bounds over the active cloud layers) shifted `2.048 km` sunward and snapped on
+`2.048 km` steps.
+
+A first compute dispatch evaluates the pass's live extinction field at cell
+centres, sharing the active density samplers, uniforms, and clock. A second
+dispatch integrates 64 midpoint steps (`64 m` each, `4,096 m` total) along the
+active light direction and stores `log(1 + tau)` into a double-buffered pair of
+3D volumes. Every fourth frame refreshes one lighting buffer and smoothly blends
+between the two buffers across the four-frame cadence. Recentering, long-distance
+tangent reanchoring, camera cuts, layer bound or density domain changes, large
+sun or clock jumps, and `resetHistory()` trigger an immediate full refresh of
+both lighting buffers.
+
+Inside the primary march, direct sun scattering blends from native lighting to
+the cached optical depth using a directional sunward support margin so rays
+never read truncated volume edges. Before the first valid refresh, when active
+layer bounds are empty, or outside horizontal/vertical support, support drops
+smoothly to zero and the march falls back to native lighting.
+
+### Cost
+
+Allocates three `128 × 128 × 64` 3D storage textures (density plus two
+double-buffered optical-depth volumes): `6 MiB` total in `r16float` when the
+WebGPU device supports `texture-formats-tier1`, or `24 MiB` total in
+core-compatible `rgba16float` otherwise. Runs two compute dispatches (`16 × 16 ×
+64` workgroups of `8 × 8 × 1`) every fourth frame, plus a third integral
+dispatch on full-refresh frames, and two filtered 3D texture reads per shaded
+march sample. The native sun march still runs in this implementation. On the Heven flight
+at 960 × 540 on Apple Metal, the median GPU frame took 2.8 ms longer with
+the cache enabled. The three paired differences ranged from 2.4 to 6.9 ms
+(97 frames per arm per pair, laptop clocks unlocked).
+
+The live demo accepts `?live=above-the-deck-sunset&sunwardLightCache=1`. This
+flight enables wind reprojection to keep lighting attached to the moving clouds.
+The sunset shot uses `lifeStrength: 0.06` with the cache. At the same wind
+speed, the stronger cell growth at `0.5` gave distant crests flat tops.
+The 1080p film capture also averages eight lighting samples at each camera
+pose. The interactive demo renders one sample per frame.
+To repeat the hardware smoke test, start the demo in development mode and run
+`node examples/demo/scripts/sunward-smoke.mjs <demo-url> <output-directory>`.
+Set `CHROMIUM_PATH` to select a hardware-capable Chromium executable.
+
+### Trade-offs
+
+- The `16.384 km` horizontal footprint covers near-to-midground clouds around
+  the camera (biased `2.048 km` sunward); distant clouds beyond the sunward
+  margin fade smoothly back to native lighting.
+- The `128 m` horizontal voxel spacing smooths sub-voxel self-shadowing detail
+  inside the cached region.
+- Ordinary frames reuse cached extinction across the 4-frame cadence, so very
+  fast weather or sun changes can show small temporal lag between refreshes
+  until a jump exceeds the full-refresh threshold.
+- The environment cube-map bake (`cloudEnvironment`) does not read this cache
+  and keeps its own low-budget march.
 
 ## Whole-scene helpers, which are not options
 

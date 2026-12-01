@@ -1,5 +1,5 @@
 import type { ArgTypes } from '@storybook/react-vite'
-import type { DataTexture } from 'three'
+import { TextureLoader, type DataTexture, type Texture } from 'three'
 import {
   applyReferenceMode,
   cloudShapeDefaults,
@@ -50,7 +50,11 @@ export const experimentLabels = {
   staticMode: 'Static rendering mode (skip unchanged)',
   cirrusDeck: 'Cirrus deck (2D texture)',
   shadowRoundRobin: 'Shadow cascades round-robin',
-  freshTexelBlend: 'Fresh texel blend (dot grid fix)'
+  freshTexelBlend: 'Fresh texel blend (dot grid fix)',
+  spanStepCap: 'Step cap for views from far above',
+  stableGlobeUv: 'Remove the line on the 0/90/180 meridians',
+  globalWeather: 'World cloudiness map',
+  sunwardLightCache: '4 km sunward optical-depth cache'
 } satisfies Record<keyof ExperimentalCloudOptions, string>
 
 type ExperimentKey = keyof ExperimentalCloudOptions
@@ -98,6 +102,10 @@ export const experimentalArgs = (): ExperimentalArgs => ({
   'experimental-cirrusDeck': experimentalDefaults.cirrusDeck,
   'experimental-shadowRoundRobin': experimentalDefaults.shadowRoundRobin,
   'experimental-freshTexelBlend': experimentalDefaults.freshTexelBlend,
+  'experimental-spanStepCap': experimentalDefaults.spanStepCap,
+  'experimental-stableGlobeUv': experimentalDefaults.stableGlobeUv,
+  'experimental-globalWeather': experimentalDefaults.globalWeather,
+  'experimental-sunwardLightCache': experimentalDefaults.sunwardLightCache,
   cloudTypeRegions: 4,
   ...shapeArgs()
 })
@@ -142,7 +150,11 @@ export function selectedExperiments(
     staticMode: enabled && args['experimental-staticMode'],
     cirrusDeck: enabled && args['experimental-cirrusDeck'],
     shadowRoundRobin: enabled && args['experimental-shadowRoundRobin'],
-    freshTexelBlend: enabled && args['experimental-freshTexelBlend']
+    freshTexelBlend: enabled && args['experimental-freshTexelBlend'],
+    spanStepCap: enabled && args['experimental-spanStepCap'],
+    stableGlobeUv: enabled && args['experimental-stableGlobeUv'],
+    globalWeather: enabled && args['experimental-globalWeather'],
+    sunwardLightCache: enabled && args['experimental-sunwardLightCache']
   }
 }
 
@@ -183,6 +195,24 @@ export function applyCloudTypes(ctx: CloudsContext, regions: number): void {
   ctx.cloudTypes.setMap(map)
 }
 
+// The example world map, written by scripts/generate-global-weather.mjs
+const GLOBAL_WEATHER_URL = 'maps/global_weather.png'
+let globalWeatherMap: Promise<Texture> | undefined
+
+/**
+ * Give the context the example world map the first time the flag is on. The
+ * map is a uniform-only input, so it arrives without a graph rebuild
+ */
+export function applyGlobalWeather(ctx: CloudsContext, enabled: boolean): void {
+  if (!enabled || ctx.globalWeather.texture != null) return
+  globalWeatherMap ??= new TextureLoader().loadAsync(GLOBAL_WEATHER_URL)
+  // A little cloud in the clearest regions, heavy broken cloud in the
+  // cloudiest: 0.6 and above is a featureless deck from the ground
+  ctx.globalWeather.minCoverage = 0.2
+  ctx.globalWeather.maxCoverage = 0.5
+  void globalWeatherMap.then(map => ctx.globalWeather.setTexture(map))
+}
+
 const experimentControl = (key: ExperimentKey) => ({
   name: experimentLabels[key],
   control: { type: 'boolean' as const },
@@ -221,6 +251,10 @@ export const experimentalArgTypes = (): ArgTypes<ExperimentalArgs> => ({
   'experimental-cirrusDeck': experimentControl('cirrusDeck'),
   'experimental-shadowRoundRobin': experimentControl('shadowRoundRobin'),
   'experimental-freshTexelBlend': experimentControl('freshTexelBlend'),
+  'experimental-spanStepCap': experimentControl('spanStepCap'),
+  'experimental-stableGlobeUv': experimentControl('stableGlobeUv'),
+  'experimental-globalWeather': experimentControl('globalWeather'),
+  'experimental-sunwardLightCache': experimentControl('sunwardLightCache'),
   cloudTypeRegions: {
     name: 'Type regions per weather tiling',
     control: { type: 'number' as const, min: 1, max: 24, step: 1 },

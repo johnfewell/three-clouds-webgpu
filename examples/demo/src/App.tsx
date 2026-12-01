@@ -146,6 +146,7 @@ const filmShot: FilmShot | undefined = findFilmShot(
   filmParams ?? undefined
 )
 const filmFps = Number(filmParams?.get('fps') ?? 60) || 60
+const demoSunwardLightCache = filmParams?.get('sunwardLightCache') === '1'
 const filmRefs: FilmRefs = {
   weatherTime: { current: 0 },
   exposure: { current: DEFAULT_EXPOSURE }
@@ -272,7 +273,8 @@ const SceneController: FC<SceneControllerProps> = ({
   poseSetterRef,
   resetCameraRef
 }) => {
-  const { context: cloudsContext } = useClouds()
+  const { context: cloudsContext, pass } = useClouds()
+  const advance = useThree(state => state.advance)
   const camera = useThree(({ camera }) => camera)
   const controls = useThree(
     state => state.controls as { target?: Vector3; update?: () => void } | null
@@ -304,11 +306,17 @@ const SceneController: FC<SceneControllerProps> = ({
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const w = window as unknown as { __demoClouds?: unknown }
-    w.__demoClouds = { context: cloudsContext, camera, atmosphereContext }
+    w.__demoClouds = {
+      context: cloudsContext,
+      camera,
+      atmosphereContext,
+      pass,
+      advance
+    }
     return () => {
       delete w.__demoClouds
     }
-  }, [cloudsContext, camera])
+  }, [cloudsContext, camera, atmosphereContext, pass, advance])
 
   useLayoutEffect(() => {
     cloudsContext.qualityPreset = quality
@@ -354,7 +362,8 @@ const SceneController: FC<SceneControllerProps> = ({
 
     cloudsContext.experimental = {
       ...cloudsContext.experimental,
-      cloudEnvironment: ground.ocean
+      cloudEnvironment: ground.ocean,
+      ...(demoSunwardLightCache ? { sunwardLightCache: true } : {})
     }
     appliedPresetRef.current = preset
   }, [cloudsContext, preset, location, ground.ocean])

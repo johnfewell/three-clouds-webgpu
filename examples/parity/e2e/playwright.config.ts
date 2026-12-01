@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { chromiumLaunchOptions } from '../src/e2eSupport/chromeFlags.mjs'
+import {
+  chromiumLaunchOptions,
+  qualificationBrowser
+} from '../src/e2eSupport/chromeFlags.mjs'
 import {
   portOf,
   resolveE2eOrigins,
@@ -82,7 +85,7 @@ export default defineConfig({
       use: {
         ...(isSoftware
           ? { ...devices['Desktop Chrome'], headless: true }
-          : { channel: 'chrome', headless: false }),
+          : qualificationBrowser()),
         launchOptions: webGPULaunch
       }
     }

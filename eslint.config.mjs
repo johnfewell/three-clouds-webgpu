@@ -44,6 +44,8 @@ const TYPE_AWARE_IGNORES = [
   'scripts/dts-extensions.mjs',
   // The offline jitter generator, plain .mjs like the CLIs above
   'scripts/generate-blue-noise.mjs',
+  // The example world cloudiness map generator, plain .mjs for the same reason
+  'scripts/generate-global-weather.mjs',
   // Its fixture writer, plain .mjs for the same reason: setup-assets.mjs and
   // isolate.sh both reach it from node with no transpile
   'scripts/jitterFixture.mjs',
@@ -55,6 +57,7 @@ const TYPE_AWARE_IGNORES = [
   // type-aware project like the CLIs above. Their .ts test is collected and
   // checks them through the .d.mts siblings
   'scripts/release/*.mjs',
+  'scripts/release/sites/*.mjs',
   'scripts/docs/*.mjs',
   // CPU experiment CLIs have typed declarations and executable regression tests
   'scripts/lighting-reference/*.mjs',
@@ -90,6 +93,7 @@ export default tseslint.config(
     ignores: [
       // The site Worker's standalone tooling and the deploy output it generates
       'site/**',
+      'scripts/release/sites/heven/**',
       'reference/**',
       'coverage/**',
       // '**/' so nested scratchpads are covered too: probe scripts under

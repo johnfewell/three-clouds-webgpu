@@ -3,7 +3,10 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { chromiumLaunchOptions } from '../../src/e2eSupport/chromeFlags.mjs'
+import {
+  chromiumLaunchOptions,
+  qualificationBrowser
+} from '../../src/e2eSupport/chromeFlags.mjs'
 import { runScenario } from './browser.mjs'
 import { comparePixels, LIMITS } from './pixels.mjs'
 import { hash, insist, verifyReceipt } from './proof.mjs'
@@ -70,8 +73,7 @@ const require = createRequire(new URL('../../package.json', import.meta.url))
 const { chromium } = require('@playwright/test')
 evidence.playwright = require('@playwright/test/package.json').version
 const launch = {
-  channel: 'chrome',
-  headless: false,
+  ...qualificationBrowser(),
   ...chromiumLaunchOptions(['--enable-unsafe-webgpu'], ['Vulkan'])
 }
 evidence.launch = launch

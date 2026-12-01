@@ -206,7 +206,8 @@ export class CloudEnvironmentNode extends Node {
         maxIterationCountToSun: float(this.settings.maxIterationCountToSun),
         cloudFrontRefinement: false,
         shadows: false,
-        shapeDetail: false
+        shapeDetail: false,
+        sunwardLightCache: false
       }
     )
 

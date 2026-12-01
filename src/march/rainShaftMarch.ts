@@ -9,7 +9,7 @@ import type { Node, StructNode } from 'three/webgpu'
 
 import { raySpheresIntersections } from '@takram/three-geospatial/webgpu'
 
-import { getGlobeUv } from '../density/globeUv'
+import { globeUvFor } from '../density/globeUv'
 import {
   RAIN_SHAFT_ALBEDO,
   RAIN_SHAFT_STEP_COUNT,
@@ -19,6 +19,8 @@ import {
 import { RECIPROCAL_PI4 } from '../lighting/sunSkyLight'
 
 export interface RainShaftMarchDeps {
+  // experimental.stableGlobeUv. Unset is the reference coordinate
+  stableGlobeUv?: boolean
   density: RainShaftDeps['density']
   getCloudsSunSkyIrradiance: (
     position: Node<'vec3'>,
@@ -106,7 +108,10 @@ export function createRainShaftMarch(deps: RainShaftMarchDeps) {
       Loop(RAIN_SHAFT_STEP_COUNT, () => {
         const position = rayDirection.mul(distance).add(cameraPosition)
         const height = position.length().sub(deps.bottomRadius)
-        const extinction = deps.density(height, getGlobeUv(position))
+        const extinction = deps.density(
+          height,
+          globeUvFor(deps.stableGlobeUv)(position)
+        )
         const stepTransmittance = exp(extinction.mul(stepSize).negate())
         // One albedo term for the whole segment: single scattering in a medium
         // thin enough that its own extinction never shadows its in-scatter

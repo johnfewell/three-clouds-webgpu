@@ -41,6 +41,7 @@
     "dist",
     "build",
     "types",
-    "scripts/port-gates/fixtures"
+    "scripts/port-gates/fixtures",
+    "scripts/release/sites/heven"
   ]
 }

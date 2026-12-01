@@ -273,6 +273,7 @@ function getTextures(ctx: CloudsContext): (Texture | null)[] {
     ctx.resolvedTurbulenceTexture,
     ctx.stbnTexture,
     ctx.cloudTypes.map,
+    ctx.globalWeather.texture,
     ctx.cirrusDeck.texture
   ]
 }

@@ -9,7 +9,10 @@ import {
   decodeScreenshot,
   LIMITS
 } from '../../examples/parity/scripts/consumer-native/pixels.mjs'
-import { chromiumLaunchOptions } from '../../examples/parity/src/e2eSupport/chromeFlags.mjs'
+import {
+  chromiumLaunchOptions,
+  qualificationBrowser
+} from '../../examples/parity/src/e2eSupport/chromeFlags.mjs'
 import { digest } from './public-scan.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -35,8 +38,7 @@ const result = {
 }
 try {
   browser = await chromium.launch({
-    channel: 'chrome',
-    headless: false,
+    ...qualificationBrowser(),
     ...chromiumLaunchOptions(['--enable-unsafe-webgpu'], [])
   })
   const page = await browser.newPage({ viewport: { width: 960, height: 640 } })

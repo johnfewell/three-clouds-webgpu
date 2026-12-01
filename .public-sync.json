@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "cb775dbb5fe328516d5e300dd39247ac6d90b3a2ba0bdf54969b57fe6b68c346",
+  "sourceFingerprint": "b6a2c6b294f685cb4822f1cca4c20f6415531edee1e8f8ea3171a82489902d73",
   "files": {
     ".github/workflows/ci.yml": {
       "mode": "100644",
@@ -20,7 +20,7 @@
     },
     "CHANGELOG.md": {
       "mode": "100644",
-      "sha256": "0ccbfa242b09790f420ad14b0d6bf9da123ce2cbbee9aad33be9a38f120cbe8d"
+      "sha256": "b1cfbec3b9d764e67a404a9b98b6bba5025779eac91ae94d544534f74d1e8e24"
     },
     "CONTRIBUTING.md": {
       "mode": "100644",
@@ -36,7 +36,7 @@
     },
     "README.md": {
       "mode": "100644",
-      "sha256": "65653426b60c3682e5d616fc96fa0eb1253819d59f04ab30d4e1df3ed98f7261"
+      "sha256": "8c741f9114557227b1d2f9413b2f9ab525d014a0371d7f154eb1432c9b0b61d2"
     },
     "THIRD_PARTY_NOTICES.md": {
       "mode": "100644",
@@ -176,7 +176,7 @@
     },
     "core/scripts/speed/README.md": {
       "mode": "100644",
-      "sha256": "149662a3d17c8e3dfe3f950316ffb7fec866d90f49be3b56c1ea254405d13f3c"
+      "sha256": "d3cea7d0d9ffb346c70010f72c466fe83f878402f923b0e02fc396f27b1e5663"
     },
     "core/scripts/speed/combos.json": {
       "mode": "100644",
@@ -186,9 +186,29 @@
       "mode": "100644",
       "sha256": "2bb7f46748cae0d47fffead888311df284392f1451653578f4ea610d995d8a28"
     },
+    "core/scripts/speed/fleet/gpu-lock-laptop.sh": {
+      "mode": "100755",
+      "sha256": "255909858b41c876dd5a463d0c7e3c33e11c28e702267c2551d1ad37d87880e3"
+    },
+    "core/scripts/speed/fleet/gpu-lock.sh": {
+      "mode": "100755",
+      "sha256": "de238b83e0a4691635141a7aafc0b1e2d91178b7fd13e1ea81ecb823a6e47d99"
+    },
+    "core/scripts/speed/fleet/heavy.sh": {
+      "mode": "100755",
+      "sha256": "22bc6b35ce3fb90d500e5184ce882e4d3168e2797f2baef110b6ce3f6fa2a1ee"
+    },
+    "core/scripts/speed/fleet/quiet.sh": {
+      "mode": "100755",
+      "sha256": "4f500fbb7c32cd5684bcd5f448a6a1ce5b7ef1068b5c3a45975a1b5f8bb425d9"
+    },
+    "core/scripts/speed/fleet/state.sh": {
+      "mode": "100644",
+      "sha256": "1ff4e2cda6a37d5e807d514d0b430ed93bd802312af76e18a017aad1043ee244"
+    },
     "core/scripts/speed/gpu-window.sh": {
       "mode": "100755",
-      "sha256": "4ebfc93734a5ed86993810b70809a0a0e48eeb13cda16d99b205d192a38b00b7"
+      "sha256": "b909c942b34490335f72bfc8ad12e60d8b4283df4d91aca546a74b600a91f799"
     },
     "core/scripts/speed/instrument.js": {
       "mode": "100644",
@@ -364,7 +384,7 @@
     },
     "docs/API.md": {
       "mode": "100644",
-      "sha256": "914a60bc6c4e3f996d25f722327529bbd5302eb86d359effd321de26654cbe06"
+      "sha256": "3bcc9367d84375e5ab2601da93093af80dcd55c1fc1495fe73d64c890a28ad59"
     },
     "docs/BENCHMARKS.md": {
       "mode": "100644",
@@ -376,7 +396,7 @@
     },
     "docs/EXPERIMENTAL.md": {
       "mode": "100644",
-      "sha256": "dcb24dcdc196fad7f18bf3c72c23c3380c23546ad3312f130fd1165b08e562eb"
+      "sha256": "86c50f252411315c72e8be84ff3a0599b0996705df987aac2123fdf048912b71"
     },
     "docs/MIGRATION.md": {
       "mode": "100644",
@@ -384,7 +404,7 @@
     },
     "docs/RELEASE.md": {
       "mode": "100644",
-      "sha256": "021314f6682325a45486cf4134963773bb21be83218e5bebef708d61ec3d7cab"
+      "sha256": "e69b838e3ca117d9485bb9dd08fed7c4f1cf52fcb6eb3d6cfaae4c189cae8372"
     },
     "docs/adr/001-render-graph.md": {
       "mode": "100644",
@@ -504,7 +524,7 @@
     },
     "eslint.config.mjs": {
       "mode": "100644",
-      "sha256": "a2ae1ef3acc8bc6a26e7f007e3224624fe6265bb815fce82d2dd05a58b840467"
+      "sha256": "08ad853f07ce73ec917222df66f437b1356b41d319f6e4b45bb0d25f0fc3431b"
     },
     "examples/basic/.gitignore": {
       "mode": "100644",
@@ -546,9 +566,13 @@
       "mode": "100644",
       "sha256": "58ebd5a35cad5baf89bd8d22defc14125ebce755ce7dbb92d19cb06e3e13b1c1"
     },
+    "examples/demo/scripts/sunward-smoke.mjs": {
+      "mode": "100644",
+      "sha256": "67979d7016ac44fa6f96a98caa1433d34db1dd6e7071f467f85a6fec1028f294"
+    },
     "examples/demo/src/App.tsx": {
       "mode": "100644",
-      "sha256": "8b408a332873192de74d64ae4946effd2d1450f7e683e04b84ca08cc1fd8ce9f"
+      "sha256": "8289734e77b8b5b8419781fbfe52857fbb63baa6de176efb57b768baa6927f50"
     },
     "examples/demo/src/CloudsPostProcessing.tsx": {
       "mode": "100644",
@@ -572,7 +596,7 @@
     },
     "examples/demo/src/film/LiveDriver.tsx": {
       "mode": "100644",
-      "sha256": "8ce7381c7f3b419e2dd5c313ab63c6c0e28cf06db2672d0f3c65a6140ac1627d"
+      "sha256": "14e7d500fe3b66c4fe1ffb9f5b3856f7ddf09f1ddce2293a20998efaccabaade"
     },
     "examples/demo/src/film/README.md": {
       "mode": "100644",
@@ -856,7 +880,7 @@
     },
     "examples/parity/e2e/playwright.config.ts": {
       "mode": "100644",
-      "sha256": "091292e4081cd1477b0101d23aa362f3f063d7e66e0496050a6ab2d5c056e8ea"
+      "sha256": "bd5107145b671dcd8db6e2dd001f8da3dfe497e15d29323cc9f3832efa7e70af"
     },
     "examples/parity/e2e/rainShafts.spec.ts": {
       "mode": "100644",
@@ -1032,7 +1056,7 @@
     },
     "examples/parity/scripts/consumer-native/README.md": {
       "mode": "100644",
-      "sha256": "0d4d32b46a511ad8c054a6101e1f9e6c68e149daac4f9cdf5f257504917689ec"
+      "sha256": "2d53f5d1917b5192b65281641b6df3ca43e2aa10ce21d05e038761570a13e1c8"
     },
     "examples/parity/scripts/consumer-native/browser.mjs": {
       "mode": "100644",
@@ -1080,7 +1104,7 @@
     },
     "examples/parity/scripts/consumer-native/run.mjs": {
       "mode": "100644",
-      "sha256": "dc0f8bab12bd177f2280522e76a078ba4bc917e115d741b1d940fd0a48dc2380"
+      "sha256": "6aa78418a9433e773c098932dd59156a446c554e7c3dd644fb4902d3fd418d58"
     },
     "examples/parity/scripts/consumer-native/sampler.d.mts": {
       "mode": "100644",
@@ -1232,15 +1256,15 @@
     },
     "examples/parity/src/e2eSupport/chromeFlags.d.mts": {
       "mode": "100644",
-      "sha256": "ecb8afd76468bffb456026662d19c3e3f208b8ce5613e2f160be8261079e5c8c"
+      "sha256": "73b8e40908b6de75b97d1aa4c0c2ff45f7f292e63bcc017ea4208980ba57c404"
     },
     "examples/parity/src/e2eSupport/chromeFlags.mjs": {
       "mode": "100644",
-      "sha256": "7c7b3d7f5152a998a9eba9967119a4f38a42300b8ace922801f28d1047bb8814"
+      "sha256": "3cf1f360eca48eb6d9065138101ef710773399c0583556e614dd41ec72d9fb93"
     },
     "examples/parity/src/e2eSupport/chromeFlags.test.ts": {
       "mode": "100644",
-      "sha256": "80a0ddbfcd40accf7ff4669dbdc09982792b3ad61f4ebeaf6b7de349b7d7a112"
+      "sha256": "a582f74cc058cd702bd3c2785127e0570a7bedb4a2fc2545993010213aaeb62a"
     },
     "examples/parity/src/e2eSupport/cloudsDiagnostics.ts": {
       "mode": "100644",
@@ -1508,7 +1532,7 @@
     },
     "examples/parity/src/referenceModeHarness.test.ts": {
       "mode": "100644",
-      "sha256": "63b8e6e1f91621bb912952ad27b884709bd56f3e46730962a9e085d7bafe8101"
+      "sha256": "7710571fcb518163dd64e6c81259bd4782fc47a47a3b848b65d8a5dee1fb6a81"
     },
     "examples/parity/src/routing.test.ts": {
       "mode": "100644",
@@ -1726,6 +1750,10 @@
       "mode": "100644",
       "sha256": "ed768a2f7be01601b6577b98543fea9e4222e2206084ea91279b556a086060c5"
     },
+    "examples/storybook/public/maps/global_weather.png": {
+      "mode": "100644",
+      "sha256": "bae7a3287b83967d44a123f0b9cf4bdd694625e71a4893e96a55cf6dbefca8d2"
+    },
     "examples/storybook/scripts/ab.mjs": {
       "mode": "100644",
       "sha256": "aac52051b0975e757c6e84b0778de89045ed8925536b58d62c6f661ee9bbcf28"
@@ -1888,7 +1916,7 @@
     },
     "examples/storybook/src/clouds/controls/cloudsControls.ts": {
       "mode": "100644",
-      "sha256": "1aa741d69e5d28c0d41532e3485f8cd06fde507ea97aba4ec60981aeb18f01e3"
+      "sha256": "e7365c798bc70f9adcea13faa48c864ba8193e5b79491b1af7bb2af51e4f6ecd"
     },
     "examples/storybook/src/clouds/controls/convectiveProfileControls.ts": {
       "mode": "100644",
@@ -1900,7 +1928,7 @@
     },
     "examples/storybook/src/clouds/controls/experimentalControls.ts": {
       "mode": "100644",
-      "sha256": "68c4adcc7970cd71d8e7ac3869390d9f966e0c55b6c0707043853494589a4431"
+      "sha256": "23bd86e1f7c8235e1141fdcaf5a64e7c430454ef66f986da352d66ebf2c4037a"
     },
     "examples/storybook/src/clouds/controls/lightningControls.ts": {
       "mode": "100644",
@@ -2296,7 +2324,7 @@
     },
     "package.json": {
       "mode": "100644",
-      "sha256": "e3a39478f37f9ebe51297476a20adee59925dc31262a8c20fbfa44d0199ca532"
+      "sha256": "f569c47fa98d8d15e511ad0e41b647c4d5070adc022adb4223f4fe35cf307272"
     },
     "parity/results/0/README.md": {
       "mode": "100644",
@@ -3180,7 +3208,7 @@
     },
     "recipes/r3f/README.md": {
       "mode": "100644",
-      "sha256": "268e1227a73718d592e2d54a33cb77c35acdc4633fe8814a61b69bfe4468aad4"
+      "sha256": "6f8737cddab7c56c2ca7c01228bdb658a6545db1d571abe803157533272a8844"
     },
     "recipes/r3f/index.html": {
       "mode": "100644",
@@ -3216,7 +3244,7 @@
     },
     "recipes/vanilla/README.md": {
       "mode": "100644",
-      "sha256": "4ffebe3045fb536af75b4a605e79e0ae574791ae8e2720ce6d219beb93922d0d"
+      "sha256": "d62cdd6c42f5b500d9172ab5798c5b8571210d2ee2a6c51eff492038fb30cf9b"
     },
     "recipes/vanilla/index.html": {
       "mode": "100644",
@@ -3256,7 +3284,7 @@
     },
     "recipes/webgl-fallback/README.md": {
       "mode": "100644",
-      "sha256": "ca8f67e5194bb52c438a8a86124c03b17c7bf591adc46bf29a03646b58f98cdd"
+      "sha256": "b44169982ce4b114ab7bacfb6ef8b0c46a783e7e80066a7d40a91bdbad02ee25"
     },
     "recipes/webgl-fallback/index.html": {
       "mode": "100644",
@@ -3906,9 +3934,21 @@
       "mode": "100644",
       "sha256": "fffafd741dd1504b42e8d8e8d46411bceaaf9029e3ce16270aed6e80741e420d"
     },
+    "scripts/generate-global-weather.d.mts": {
+      "mode": "100644",
+      "sha256": "686b4c7ad4ef44873f78bdbe0e1c88f27423fe2f7cf464318383a0f1c38b0fb4"
+    },
+    "scripts/generate-global-weather.mjs": {
+      "mode": "100644",
+      "sha256": "27d99b660b6065419c235e1473b79e14fd104c1dbb42acd5f0152baadfc5e4f2"
+    },
     "scripts/generateBlueNoise.test.ts": {
       "mode": "100644",
       "sha256": "d2bfb6f341454ba088d4964331b157e7f889f53e20bc0ecac43d29ba0abc70fd"
+    },
+    "scripts/generateGlobalWeather.test.ts": {
+      "mode": "100644",
+      "sha256": "28a8d38bb056b758fb386a3a8dfa5e72c647bf05f00a2ae134bafad8d9bd2378"
     },
     "scripts/hooks/pre-commit": {
       "mode": "100755",
@@ -4284,7 +4324,7 @@
     },
     "scripts/release/demo-smoke.mjs": {
       "mode": "100644",
-      "sha256": "72587ba2fd5c43b8d0f3cbcad1f6a8f491643637c1199b3fb99378dec1f64c84"
+      "sha256": "55b95c62595ce0be67fb24e321242b1ad02411457005308eff999bd3c82ba61d"
     },
     "scripts/release/fork-assets.json": {
       "mode": "100644",
@@ -4332,7 +4372,7 @@
     },
     "scripts/release/public-manifest.mjs": {
       "mode": "100644",
-      "sha256": "293b67a097fbcf1c67813c989d06f38cf926d3af91ebeda455655c6a5e55dd98"
+      "sha256": "c17fd574df0aa90f597cb6f81a1b4dbbc73319ea521552e5491ccf4361a0b08c"
     },
     "scripts/release/public-scan.d.mts": {
       "mode": "100644",
@@ -4452,7 +4492,7 @@
     },
     "src/CloudsContext.ts": {
       "mode": "100644",
-      "sha256": "1b12b590d8acbc3ec3f4244b601f806cff9b8afa2844709ef04f30845f5b2607"
+      "sha256": "0517b62434b8a178c8a2ec2de275ca97f182af088bbab3883a33ea6c9a428b78"
     },
     "src/CloudsPassNode.compositeTypes.test.ts": {
       "mode": "100644",
@@ -4468,11 +4508,11 @@
     },
     "src/CloudsPassNode.test.ts": {
       "mode": "100644",
-      "sha256": "cf7770d13abf47548321c8becb908483cd7db185e39cbf0fd8bb9df964b1870a"
+      "sha256": "a7145a7717c225ef85612ab3ada828079e17e45c4474e624c35855fcd4f7ed52"
     },
     "src/CloudsPassNode.ts": {
       "mode": "100644",
-      "sha256": "57f3f82d23c947157f443c33d5ff4a91057f3ee5753eb54cb6d7194151e46e5f"
+      "sha256": "9a9eccc45ead795f26fcfe8bf1fcf6565b31a0e6d55215f3a7a3e42b87ebf63c"
     },
     "src/DensityProfile.test.ts": {
       "mode": "100644",
@@ -4500,7 +4540,7 @@
     },
     "src/density/globeUv.ts": {
       "mode": "100644",
-      "sha256": "67af441e2f24c2b36de32d3a8a3940eb152a4657e0f05499ec2fe6ff25efeba5"
+      "sha256": "dc35b7b982cb14455899e050adccb4ac1484bb2e1a63790c290223fceb2be64a"
     },
     "src/density/layerDensity.test.ts": {
       "mode": "100644",
@@ -4528,7 +4568,7 @@
     },
     "src/density/sampleWeather.ts": {
       "mode": "100644",
-      "sha256": "b225fa002f266499e1f4ec8e0acb3d90d577342b62728da71766d94f1a188be6"
+      "sha256": "a676e364272cf096716231727ecb8042310a2a946fba0be08cddb61e8f4d9385"
     },
     "src/density/shapeAltering.test.ts": {
       "mode": "100644",
@@ -4537,6 +4577,10 @@
     "src/density/shapeAltering.ts": {
       "mode": "100644",
       "sha256": "600e1a1ee80493608707d5a996bfc351b8d36196c2cd14cf69d22f2e78e66a16"
+    },
+    "src/density/stableGlobeUv.test.ts": {
+      "mode": "100644",
+      "sha256": "ab7190790b0ad8528e02dba997de5a549d9016f2254c2e1a7b2fe3a6201b6c0b"
     },
     "src/diagnostics.test.ts": {
       "mode": "100644",
@@ -4564,7 +4608,7 @@
     },
     "src/experimental/cirrusDeck.ts": {
       "mode": "100644",
-      "sha256": "d16f6c89e1c64f786bcabe472ca793b16561ac63c7c95694e5dafa99d6dc1ca3"
+      "sha256": "b7f494b527fad20c631a17860582b61694f770316c00a5796de3985a94943213"
     },
     "src/experimental/cirrusStreaks.test.ts": {
       "mode": "100644",
@@ -4584,7 +4628,7 @@
     },
     "src/experimental/cloudEnvironment.ts": {
       "mode": "100644",
-      "sha256": "87d46fae71841726e571ef9089a0f095f7b6c95b76c4744fa6036c00798c591e"
+      "sha256": "966e88336f6f0f31c61b94b8b8d04ac38ce8ba16a0c3641a3dcea858452595e2"
     },
     "src/experimental/cloudShape.digest.test.ts": {
       "mode": "100644",
@@ -4686,6 +4730,14 @@
       "mode": "100644",
       "sha256": "9f10df981abc3ccaf0b084c366b429ce96bb8bb63efc53691cb813936119045d"
     },
+    "src/experimental/globalWeather.test.ts": {
+      "mode": "100644",
+      "sha256": "0e4e958a8d730f7509e4f4bda9fc062b97a25af7f14dd3c419e05ed2d0b42e97"
+    },
+    "src/experimental/globalWeather.ts": {
+      "mode": "100644",
+      "sha256": "7637136cb7bb13b1671cfc6a704080a6493fdc25c30925da674a925b200616bf"
+    },
     "src/experimental/lightingStudy.test.ts": {
       "mode": "100644",
       "sha256": "d75057c607889588bb7c0b8497a6cecde5f8c6c1e40f250c73184df0ba9af744"
@@ -4732,7 +4784,7 @@
     },
     "src/experimental/options.ts": {
       "mode": "100644",
-      "sha256": "e6be39f02d02034b415ed1eb75024e2a06a3b14326808ad50f0ec0c88e41b5ce"
+      "sha256": "8c53e69169d5ce191db9fe0ecf98cec4f88a71480e70fdab95e281cb572d488e"
     },
     "src/experimental/optionsWarnings.test.ts": {
       "mode": "100644",
@@ -4788,7 +4840,15 @@
     },
     "src/experimental/staticMode.ts": {
       "mode": "100644",
-      "sha256": "e6fe49e17b3f5a03d0afbf4215ba8cae0bc4a88e9da7a75b05d790fe4b9f8273"
+      "sha256": "60a867449aca3951fe1300b2c6cadf1c265ac6b1b51434714f123784fc2b1b43"
+    },
+    "src/experimental/sunwardLightCache.test.ts": {
+      "mode": "100644",
+      "sha256": "68de8d75fefe12be158ba3b10f56c38c0995c9476e6b94b3912f270652827458"
+    },
+    "src/experimental/sunwardLightCache.ts": {
+      "mode": "100644",
+      "sha256": "7174f3741ed84235e81c6eda2eeaae19bf88e812c310dbef3c5639c220f22a54"
     },
     "src/experimental/targets.test.ts": {
       "mode": "100644",
@@ -4816,7 +4876,7 @@
     },
     "src/index.ts": {
       "mode": "100644",
-      "sha256": "3c62d81d9e86acf2c418c1fc6bc46fd33366aa4ccbc0895efb0b8d0c82b68918"
+      "sha256": "668facfffddda7465ce61b6731ecd36231de028e79c4c088271e5b7d1314ccd0"
     },
     "src/integration.test.ts": {
       "mode": "100644",
@@ -4888,7 +4948,7 @@
     },
     "src/march/cloudsFragment.ts": {
       "mode": "100644",
-      "sha256": "a3cc7ff9d4f0781b10105f7d6f362052e1516674389b45461c8509f23693608d"
+      "sha256": "74635ba0b475e8eb90e0ca48741e3bf4acf155e9e644ccf44b508c1ee954a240"
     },
     "src/march/debugCascadeColor.test.ts": {
       "mode": "100644",
@@ -4960,7 +5020,7 @@
     },
     "src/march/primaryMarch.ts": {
       "mode": "100644",
-      "sha256": "c0fd13179cbcd6181edd904c59ed09b42ad30398614621bb371598ac06976c9b"
+      "sha256": "a637a937fed7ba038b8bfbe62cc01cd7845ac626868dd01769eba3184caa4a1a"
     },
     "src/march/rainShaftMarch.test.ts": {
       "mode": "100644",
@@ -4968,7 +5028,7 @@
     },
     "src/march/rainShaftMarch.ts": {
       "mode": "100644",
-      "sha256": "cb7bfa07d1121cbbdcd25418b3850216d0c1afe9867e4e47a153396abb81a673"
+      "sha256": "e489f3b59d66987007c273c97c52d5ad3ecda39cf0f27d6235f8e2424fb0f116"
     },
     "src/march/sceneDepth.test.ts": {
       "mode": "100644",
@@ -4992,7 +5052,7 @@
     },
     "src/march/secondarySunMarch.ts": {
       "mode": "100644",
-      "sha256": "a96e79f61297cdcc81ca6fe22d6489725fc019117ca0fb805b6e9c68bc143c9b"
+      "sha256": "18e1b9a6cff1832db55465bc4f0999d14d4ed999727d1d593d594cd2a73b2395"
     },
     "src/march/shadowLengthMarch.test.ts": {
       "mode": "100644",
@@ -5009,6 +5069,10 @@
     "src/march/shadowMapDebug.test.ts": {
       "mode": "100644",
       "sha256": "9a02000a42970aa8901816e99be3893427c2e142d904abfa3474d536d9ee0455"
+    },
+    "src/march/spanStepCap.test.ts": {
+      "mode": "100644",
+      "sha256": "ff52cc96d95fb941da1bdc0114ffe7bcaa699ceb1a7c75d3e3662cfb4c06ceb4"
     },
     "src/march/structuredSampling.test.ts": {
       "mode": "100644",
@@ -5056,11 +5120,11 @@
     },
     "src/pass/graphKey.ts": {
       "mode": "100644",
-      "sha256": "a84210a6d1150076a031b17b2b42454b15bf0d051d45e24522a37e9894227be7"
+      "sha256": "f7ba7a298ee858d3e38941a62d6f0ec27c51a06c282b24ef91984a5c0243c653"
     },
     "src/pass/graphVariantDigest.baseline.json": {
       "mode": "100644",
-      "sha256": "43fef47cea4c35f1785af42455045ee85d68eedda9af99cbb084c9b8f155e2e5"
+      "sha256": "648d2b68da53ead7a8c1b24466011cb754f033da6fb6bb102a4a9255aae33bf8"
     },
     "src/pass/graphVariantDigest.test.ts": {
       "mode": "100644",
@@ -5068,11 +5132,11 @@
     },
     "src/pass/marchGraph.ts": {
       "mode": "100644",
-      "sha256": "272e606c927765b7b2d9561955bc731e1ae175564422e187a88128886905257c"
+      "sha256": "f28751939606ef78465c7276a2c896fcb2e4a571739f23ff1f2cdd830fcada4b"
     },
     "src/pass/shadowGraph.ts": {
       "mode": "100644",
-      "sha256": "f6b24823db9a00a9a6c5ff355a6a7e17c88df81e62423479f35dc45cabe85c26"
+      "sha256": "bf0eec418429dd7ea558c086f86fa3e7cffe2b465292cda58403e18c9de02392"
     },
     "src/pass/shadowUniforms.ts": {
       "mode": "100644",
@@ -5140,7 +5204,7 @@
     },
     "src/referenceMode.ts": {
       "mode": "100644",
-      "sha256": "c03089c631da629fae2d897b3978590be1dbfc5386dfda9a400c81f4b743d70c"
+      "sha256": "4e17419341d93040360e27edcda85bbc8320f804994e9ce3eee0084381ec2eca"
     },
     "src/resetHistoryCoverage.test.ts": {
       "mode": "100644",
@@ -5256,7 +5320,7 @@
     },
     "src/shadow/opticalDepthMarch.ts": {
       "mode": "100644",
-      "sha256": "9c18e22108599cd44ce8f1338a59cf08e141b8c4f32813364d2fe503368026d7"
+      "sha256": "b7831d34115a8a17c39b8d8dc2d37fd3d314ca668271811487885060e70aab14"
     },
     "src/shadow/sampleCloudShadowOpticalDepth.test.ts": {
       "mode": "100644",
@@ -5500,7 +5564,7 @@
     },
     "test/exports.test.ts": {
       "mode": "100644",
-      "sha256": "3a8819ed6ca6ddd794cb164d085fdcd20692404c5805ee3db0d276c35475cbcd"
+      "sha256": "71fb3203fbfa9a14a64518788dbdba639aa328bb955f90d4351ad37736fe5ef5"
     },
     "test/fixtures/experimental/README.md": {
       "mode": "100644",
@@ -5768,7 +5832,7 @@
     },
     "tsconfig.json": {
       "mode": "100644",
-      "sha256": "cb6bc2d475f35c2bfe4144abcfd20d52e3617879b15b04a0c277e8e018abc3b9"
+      "sha256": "fcd8330e6126e441c9ca53408bf9c3d909f09c4c900a102c5b883111dbcad055"
     },
     "tsconfig.lib.json": {
       "mode": "100644",

@@ -36,3 +36,24 @@ export function chromiumLaunchOptions(args, features, env = process.env) {
       defaults.length > 0 ? [`--enable-features=${defaults.join(',')}`] : []
   }
 }
+
+/**
+ * The browser a hardware qualification launches. Unset means Playwright's own
+ * full Chromium with no window: a separate app from an installed Google Chrome,
+ * and the windowless mode still gets the hardware GPU adapter (the default
+ * headless shell falls back to software). Nothing opens on the desktop, so a run
+ * neither disturbs nor depends on what else the machine is doing.
+ * PARITY_QUALIFY_CHANNEL=chrome launches installed Google Chrome with a window.
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {{ channel: string, headless: boolean }}
+ */
+export function qualificationBrowser(env = process.env) {
+  const channel = env.PARITY_QUALIFY_CHANNEL
+  if (channel == null || channel === '') {
+    return { channel: 'chromium', headless: true }
+  }
+  if (!['chrome', 'chrome-beta', 'chrome-canary'].includes(channel)) {
+    throw new Error(`PARITY_QUALIFY_CHANNEL: unknown channel ${channel}`)
+  }
+  return { channel, headless: false }
+}

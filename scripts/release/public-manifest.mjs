@@ -262,6 +262,8 @@ export function decide(path) {
     path === '.github/workflows/public-sync.yml' ||
     path === '.github/workflows/publish-release.yml' ||
     path === 'scripts/release/public-sync-policy.json' ||
+    path.startsWith('scripts/release/sites/') ||
+    path === 'core/scripts/speed/fleet/mini-run.sh' ||
     /^scripts\/release\/(?:export-public|export-verify|bead-refs|audit-remotes|public-sync|release-candidate|publish-release|release)\./.test(
       path
     ) ||

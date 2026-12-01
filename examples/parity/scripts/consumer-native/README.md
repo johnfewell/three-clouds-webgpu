@@ -10,8 +10,13 @@ TMPDIR=<tmp> node examples/parity/scripts/consumer-native/run.mjs \
   <tmp>/consumer-cpu-receipt.json <tmp>/consumer-native-evidence
 ```
 
-The parity workspace supplies Playwright. Installed Google Chrome is launched
-headed; there is no software fallback. Every scenario uses a fresh browser
+The parity workspace supplies Playwright. Its own full Chromium is launched with
+no window. It is a separate application from an installed Google Chrome, and in
+this mode it still uses the hardware GPU, so a run opens nothing on the desktop
+and does not depend on what else the machine is doing. Install it once with
+`pnpm --filter parity exec playwright install chromium`. Set
+`PARITY_QUALIFY_CHANNEL=chrome` to qualify in installed Google Chrome with a
+window instead. There is no software fallback. Every scenario uses a fresh browser
 context and the actual application's single GPU device. Browser API observers
 forward the original arguments and promises; they do not access library internals,
 add application globals, request a second adapter, or alter recipe source.

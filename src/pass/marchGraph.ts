@@ -22,6 +22,7 @@ import type { CloudTypeBlendNodes } from '../experimental/cloudTypeMap'
 import type { ConvectiveDeps } from '../experimental/convectiveProfile'
 import { createDirectionalSkylight } from '../experimental/directionalSkylight'
 import type { EvolvingWeather } from '../experimental/evolvingWeather'
+import type { GlobalCoverage } from '../experimental/globalWeather'
 import { createLightingStudyNodes } from '../experimental/lightingStudy'
 import {
   buildLightningDeps,
@@ -33,6 +34,10 @@ import {
   type MoonlightNodes
 } from '../experimental/moonlight'
 import type { RainShaftDeps } from '../experimental/rainShafts'
+import type {
+  SunwardDensityComputeDeps,
+  SunwardLightCacheLookupFn
+} from '../experimental/sunwardLightCache'
 import type { WindHistory } from '../experimental/WindHistory'
 import type { LayerUniforms } from '../layerUniforms'
 import { createApproxMultiScatterTSL } from '../lighting/multiScatter'
@@ -100,6 +105,11 @@ export function cloudTypeBlend(
     paramU.localWeatherRepeat,
     paramU.localWeatherOffset
   )
+}
+
+// Opt-in world cloudiness map. Absent, coverage is the one uniform value
+export function globalCoverage(ctx: CloudsContext): GlobalCoverage | undefined {
+  return ctx.experimental.globalWeather ? ctx.globalWeather.coverage : undefined
 }
 
 // Cite: clouds.frag:622–650, the shafts' shadow-length march, and its
@@ -235,6 +245,7 @@ export function buildFragmentDeps(
   const camU = ctx.cameraUniforms
   const desc = cloudShadow()
   return {
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
     windDisplacement: ctx.experimental.windReprojection
       ? windHistory.displacement
       : undefined,
@@ -323,6 +334,8 @@ export interface MarchGraphHost {
   lightningUniforms: LightningUniforms
   // Null unless experimental.cirrusDeck is on, and null emits no nodes
   cirrusDeckUniforms: (ctx: CloudsContext) => CirrusDeckUniforms | null
+  // Null unless experimental.sunwardLightCache is on, and null emits no nodes
+  sunwardLightCache?: SunwardLightCacheLookupFn | null
 }
 
 // Per-graph overrides of the march's own budget. Absent, every field is what the
@@ -334,6 +347,7 @@ export interface MarchFactoryOverrides {
   cloudFrontRefinement?: boolean
   shadows?: boolean
   shapeDetail?: boolean
+  sunwardLightCache?: boolean
 }
 
 // One field's override, or the fallback. A helper because five inline
@@ -364,6 +378,7 @@ function buildRainShaftFactory(
   const deps = host.rainShaftDeps(ctx, layerU, paramU)
   if (deps == null) return undefined
   return createRainShaftMarch({
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
     density: deps.density,
     getCloudsSunSkyIrradiance,
     bottomRadius: marchU.bottomRadius,
@@ -384,6 +399,7 @@ function buildCirrusDeckFactory(
   const uniforms = host.cirrusDeckUniforms(ctx)
   if (uniforms == null) return undefined
   return createCirrusDeckComposite({
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
     uniforms,
     bottomRadius: marchU.bottomRadius,
     sunDirection: marchU.sunDirection,
@@ -425,7 +441,8 @@ function buildDensityFactories(
       ctx.cloudLayers.structure,
       host.weatherEvolution.build(ctx, paramU.localWeatherTexture),
       host.convectiveDeps(ctx, layerU, paramU),
-      cloudTypes
+      cloudTypes,
+      globalCoverage(ctx)
     )
 
   const sampleMedia =
@@ -461,6 +478,7 @@ function buildDensityFactories(
   const marchOpticalDepth =
     study?.opticalDepth ??
     createMarchOpticalDepth({
+      stableGlobeUv: ctx.experimental.stableGlobeUv,
       sampleWeather,
       sampleMedia,
       bottomRadius: marchU.bottomRadius,
@@ -498,6 +516,48 @@ function studyAerial(
 
 function studySky(study: ReturnType<typeof createLightingStudyNodes>) {
   return study?.skyLighting ?? {}
+}
+
+function selectSunwardCache(
+  host: MarchGraphHost,
+  overrides?: MarchFactoryOverrides
+): SunwardLightCacheLookupFn | undefined {
+  if (overrides?.sunwardLightCache === false) return undefined
+  return host.sunwardLightCache ?? undefined
+}
+
+export function buildSunwardDensityDeps(
+  ctx: CloudsContext,
+  marchU: MarchUniforms,
+  layerU: LayerUniforms,
+  paramU: ParameterUniforms,
+  host: MarchGraphHost
+): SunwardDensityComputeDeps {
+  const study = createLightingStudyNodes(
+    ctx.lightingStudy,
+    paramU.scatteringCoefficient,
+    paramU.absorptionCoefficient,
+    [ctx.scatterAnisotropy1, ctx.scatterAnisotropy2, ctx.scatterAnisotropyMix],
+    ctx.accuratePhaseFunction
+  )
+  const { sampleWeather, sampleMedia } = buildDensityFactories(
+    ctx,
+    marchU,
+    layerU,
+    paramU,
+    host,
+    study
+  )
+  return {
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
+    sampleWeather,
+    sampleMedia,
+    bottomRadius: marchU.bottomRadius,
+    minLayerHeights: layerU.minLayerHeights,
+    maxLayerHeights: layerU.maxLayerHeights,
+    scatteringCoefficient: paramU.scatteringCoefficient,
+    absorptionCoefficient: paramU.absorptionCoefficient
+  }
 }
 
 export function buildMarchFactories(
@@ -652,11 +712,14 @@ export function buildMarchFactories(
     ...buildSkylightExperiment(ctx, marchU, layerU, study),
     ...studySky(study),
     ...buildLightningExperiment(ctx, marchOpticalDepth, host.lightningUniforms),
+    sunwardLightCache: selectSunwardCache(host, overrides),
     cloudFrontRefinement: override(
       overrides,
       'cloudFrontRefinement',
       ctx.experimental.cloudFrontRefinement
     ),
+    spanStepCap: ctx.experimental.spanStepCap,
+    stableGlobeUv: ctx.experimental.stableGlobeUv,
     sampleDistantShadow,
     sampleWeather,
     sampleMedia,

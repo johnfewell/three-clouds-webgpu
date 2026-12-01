@@ -23,6 +23,7 @@ import {
   applyCloudMotion,
   applyCloudTypes,
   applyComparisonMode,
+  applyGlobalWeather,
   experimentalArgs,
   experimentalArgTypes,
   type ExperimentalArgs
@@ -562,6 +563,14 @@ export function useCloudsControls(
     (args: CloudsArgs) => args.cloudTypeRegions,
     regions => {
       applyCloudTypes(context, regions)
+    }
+  )
+  useTransientControl(
+    (args: CloudsArgs) =>
+      args.experimentMode === 'experiments' &&
+      args['experimental-globalWeather'],
+    enabled => {
+      applyGlobalWeather(context, enabled)
     }
   )
   // One control in a fixed order, so no path applies the mode after the panel,
