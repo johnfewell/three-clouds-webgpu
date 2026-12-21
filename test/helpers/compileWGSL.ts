@@ -265,7 +265,7 @@ const NODE_ID_RE = /Node([A-Za-z]+)_?\d+/g
 // three stamps its own revision into the first line, and the revision is the
 // one thing a digest cannot survive across peers: the same graph compiles to
 // byte-identical WGSL on 0.184 and 0.185 apart from this banner
-const BANNER_RE = /^\/\/ Three\.js r\d+ - Node System$/m
+const BANNER_RE = /^\/\/ Three\.js r\d+(?:dev)? - Node System$/m
 
 export function normalizeWGSL(wgsl: string): string {
   const functions = new Map<string, string>()

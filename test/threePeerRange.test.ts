@@ -7,15 +7,15 @@ import { log } from './helpers/log'
 const ROOT = join(import.meta.dirname, '..')
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 
-describe('the Three.js r187 consumer contract', () => {
-  it('admits only the r187 release line and develops against its exact version', () => {
+describe('the Three.js r188 consumer contract', () => {
+  it('admits only the r188 release line and develops against its exact version', () => {
     const declared: string = pkg.peerDependencies.three
     log('three-peer-range', {
       declared,
       development: pkg.devDependencies.three
     })
-    expect(declared).toBe('>=0.187.0 <0.188.0')
-    expect(pkg.devDependencies.three).toBe('0.187.0')
+    expect(declared).toBe('>=0.188.0 <0.189.0')
+    expect(pkg.devDependencies.three).toBe('0.188.0')
     expect(pkg.devDependencies['@types/three']).toBe('0.187.0')
   })
 

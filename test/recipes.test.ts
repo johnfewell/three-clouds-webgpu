@@ -74,7 +74,7 @@ function objectProperty(
   )
 }
 
-// Fiber 9.7 picks PCFSoftShadowMap, which r187 removed, so every configure call
+// Fiber 9.7 picks PCFSoftShadowMap, which Three.js deprecated, so every configure call
 // passes shadows { enabled: false, type: PCFShadowMap } (startup and resize)
 function hasExplicitShadowMode(calls: readonly ts.CallExpression[]): boolean {
   const configurations = configureCalls(calls)
@@ -224,7 +224,7 @@ describe.each(names)('%s complete consumer recipe', name => {
       include: string[]
     }
     expect(manifest.dependencies).toMatchObject({
-      three: '0.187.0',
+      three: '0.188.0',
       '@takram/three-atmosphere': '0.19.1',
       '@takram/three-geospatial': '0.9.1',
       postprocessing: '6.39.4',

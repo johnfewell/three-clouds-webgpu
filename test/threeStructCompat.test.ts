@@ -37,7 +37,7 @@ describe('three struct layout API compatibility', () => {
           DensityProfileLayer as unknown as { isStructTypeNode?: boolean }
         ).isStructTypeNode
       }
-      log('struct-0187-api', [
+      log('struct-0188-api', [
         { field: 'name', expected: 'DensityProfileLayer', actual: actual.name },
         {
           field: 'isStructTypeNode',
@@ -139,7 +139,7 @@ describe('packed consumer installation compatibility', () => {
   }
 
   // @types/three publishes .0 releases only
-  const TYPES_FOR: Record<string, string> = { '0.187.0': '0.187.0' }
+  const TYPES_FOR: Record<string, string> = { '0.188.0': '0.187.0' }
 
   function createConsumer(version: string, fork = false): string {
     const dir = mkdtempSync(join(tmpdir(), 'three-clouds-consumer-'))
@@ -319,13 +319,13 @@ export { clouds, cloudsWebgpu, Clouds, CloudLayer, CloudsPassNode, context };
     expect(actual.geospatial).toMatch(/^0\.9\.1\+fork\.\d+$/)
   }
 
-  describe('npm builds on stock three 0.187', () => {
+  describe('npm builds on stock three 0.188', () => {
     let consumerDir: string
     beforeAll(() => {
-      consumerDir = createConsumer('0.187.0')
+      consumerDir = createConsumer('0.188.0')
     }, 200_000)
 
-    it('reproduces the npm builds struct layout error on stock three@0.187.0', () => {
+    it('reproduces the npm builds struct layout error on stock three@0.188.0', () => {
       let caughtError: string | null = null
       try {
         run(consumerDir, process.execPath, ['test-import.mjs'])
@@ -333,7 +333,7 @@ export { clouds, cloudsWebgpu, Clouds, CloudLayer, CloudsPassNode, context };
         caughtError =
           (err as { stderr?: string }).stderr ?? (err as Error).message
       }
-      log('consumer-import-0187-npm', [
+      log('consumer-import-0188-npm', [
         {
           field: 'fails on struct layout skew',
           expected: true,
@@ -349,19 +349,19 @@ export { clouds, cloudsWebgpu, Clouds, CloudLayer, CloudsPassNode, context };
     })
   })
 
-  describe('fork builds on stock three 0.187', () => {
+  describe('fork builds on stock three 0.188', () => {
     let consumerDir: string
     beforeAll(() => {
-      consumerDir = createConsumer('0.187.0', true)
+      consumerDir = createConsumer('0.188.0', true)
     }, 200_000)
 
-    it('imports cleanly across all export subpaths on stock three@0.187.0', () => {
-      expectForkBuilds(consumerDir, 'consumer-fork-versions-0187')
+    it('imports cleanly across all export subpaths on stock three@0.188.0', () => {
+      expectForkBuilds(consumerDir, 'consumer-fork-versions-0188')
       checkImports(consumerDir)
     })
 
-    it('typechecks the import-only NodeNext fixture on three@0.187.0', () => {
-      typecheckFixture(consumerDir, 'consumer-typecheck-0187-fork')
+    it('typechecks the import-only NodeNext fixture on three@0.188.0', () => {
+      typecheckFixture(consumerDir, 'consumer-typecheck-0188-fork')
     })
   })
 })

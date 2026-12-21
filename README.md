@@ -46,27 +46,28 @@ the tarball and its public peers, not this repository's workspace.
 
 ## Install
 
-[**0.1.0-alpha.10 is published**](https://github.com/johnfewell/three-clouds-webgpu/releases/tag/v0.1.0-alpha.10)
-and targets **Three.js 0.187.0**. Install the GitHub Release archive below;
-the package is not published on npm. The older alpha.6 archive retains its
-original r185/r186 dependency contract.
+[**0.1.0-alpha.11 is published**](https://github.com/johnfewell/three-clouds-webgpu/releases/tag/v0.1.0-alpha.11)
+and targets **Three.js 0.188.0**. Install the GitHub Release archive below;
+the package is not published on npm. Use `@types/three@0.187.0` with this
+release while r188 declarations are unavailable. For Three.js r187, keep
+[alpha.10](https://github.com/johnfewell/three-clouds-webgpu/releases/tag/v0.1.0-alpha.10).
 
 Download these three archives into your application's `vendor/` directory:
 
-- [three-clouds-webgpu-0.1.0-alpha.10.tgz](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.10/three-clouds-webgpu-0.1.0-alpha.10.tgz)
-- [takram-three-atmosphere-0.19.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.10/vendor/takram-three-atmosphere-0.19.1%2Bfork.8.tgz)
-- [takram-three-geospatial-0.9.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.10/vendor/takram-three-geospatial-0.9.1%2Bfork.8.tgz)
+- [three-clouds-webgpu-0.1.0-alpha.11.tgz](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/three-clouds-webgpu-0.1.0-alpha.11.tgz)
+- [takram-three-atmosphere-0.19.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.11/vendor/takram-three-atmosphere-0.19.1%2Bfork.8.tgz)
+- [takram-three-geospatial-0.9.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.11/vendor/takram-three-geospatial-0.9.1%2Bfork.8.tgz)
 
 The fork archives are pinned to the same release tag. No source checkout or
 local package build is needed. Save the release's
-[SHA256SUMS](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.10/SHA256SUMS)
+[SHA256SUMS](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/SHA256SUMS)
 in `vendor/` and verify the clouds archive:
 
 ```sh
 (cd vendor && shasum -a 256 -c SHA256SUMS)
 ```
 
-The [release record](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.10/public-candidate-record.json)
+The [release record](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/public-candidate-record.json)
 also lists the SHA-256 checksums for both fork archives.
 
 Pin both fork builds in `pnpm-workspace.yaml`. They carry the required runtime
@@ -81,13 +82,12 @@ overrides:
 Then install the known consumer dependency set:
 
 ```sh
-pnpm add ./vendor/three-clouds-webgpu-0.1.0-alpha.10.tgz three@0.187.0 @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1 postprocessing@6.39.4
+pnpm add ./vendor/three-clouds-webgpu-0.1.0-alpha.11.tgz three@0.188.0 @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1 postprocessing@6.39.4
 pnpm add -D typescript@5.9.2 @types/three@0.187.0
 ```
 
 The pinned `postprocessing` peer still declares an older Three.js range, so
-installation reports a peer warning. Even its latest release, 6.39.5, excludes
-r187. The native consumer and parity checks cover the combination above; this
+installation reports a peer warning. The native consumer and parity checks cover the combination above; this
 does not claim upstream compatibility for every postprocessing effect.
 
 Use ESM, a browser bundler, `moduleResolution: "bundler"`, and
@@ -103,12 +103,12 @@ disables peer auto-installation and explicitly lists the runtime peers above.
 
 | Boundary | Supported or tested scope |
 | --- | --- |
-| Consumer Three.js | Stock **0.187.0** with `@types/three` **0.187.0**; declared range `>=0.187.0 <0.188.0` |
+| Consumer Three.js | Stock **0.188.0** with `@types/three` **0.187.0**; declared range `>=0.188.0 <0.189.0` |
 | Atmosphere / geospatial | Vendored fork builds **0.19.1+fork.8 / 0.9.1+fork.8**, pinned together by `overrides` |
 | Browser / backend | Native WebGPU; local hardware evidence uses Chrome on Apple Metal |
 | Projection | Perspective camera; orthographic projection is unsupported |
 | WebGL2 fallback | Refused, including fallback selected by `WebGPURenderer` |
-| Repository development | The same stock Three.js 0.187.0 and fork builds; no dependency is patched |
+| Repository development | Three.js 0.188.0 with the same fork builds and @types/three 0.187.0 |
 | TypeScript | Browser-bundler resolution with `skipLibCheck: true`; full-recipe NodeNext is not qualified |
 
 The npm builds of the takram packages fail to import on Three.js 0.185: they
@@ -126,8 +126,8 @@ corepack enable
 pnpm install --frozen-lockfile
 pnpm build
 pnpm pack
-pnpm pack:verify ./three-clouds-webgpu-0.1.0-alpha.10.tgz
-pnpm pack:qualify ./three-clouds-webgpu-0.1.0-alpha.10.tgz --keep-projects
+pnpm pack:verify ./three-clouds-webgpu-0.1.0-alpha.11.tgz
+pnpm pack:qualify ./three-clouds-webgpu-0.1.0-alpha.11.tgz --keep-projects
 ```
 
 Building requires Node 24 and the repository's pinned pnpm. Packing refuses
@@ -140,7 +140,7 @@ SHA-256 receipt beside it. `pack:qualify` separately installs and builds both
 complete recipes in isolated temporary projects, verifies their assets at root
 and nested URL bases, and records a CPU-only receipt under `test-results/`.
 `--keep-projects` retains those projects for browser checks. Qualification uses
-stock Three.js 0.187.0 with matching types. These CPU checks do not claim GPU
+stock Three.js 0.188.0 with @types/three 0.187.0. These CPU checks do not claim GPU
 qualification.
 
 Full recipe qualification is opt-in, not part of `pnpm test`; a cold package

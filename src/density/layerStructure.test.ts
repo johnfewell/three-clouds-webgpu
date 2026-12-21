@@ -304,8 +304,6 @@ function tex3D() {
 function compileChain(structure: LayerStructure): string {
   const shape = tslTexture3D(tex3D())
   const detail = tslTexture3D(tex3D())
-  ;(shape as unknown as { updateMatrix: boolean }).updateMatrix = false
-  ;(detail as unknown as { updateMatrix: boolean }).updateMatrix = false
   const minLayerHeights = uniform(new Vector4(750, 1000, 7500, 0))
   const maxLayerHeights = uniform(new Vector4(1400, 2200, 8000, 0))
   const weather = createSampleWeather(

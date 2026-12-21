@@ -25,16 +25,8 @@ export function createStudySky(study: LightingStudy) {
   if (study.skyCache == null || study.phaseWeights == null) return {}
   const lo = vec3(new Vector3(...study.minimum))
   const size = vec3(new Vector3(...study.maximum)).sub(lo)
-  const volumes = study.skyCache.map(value => {
-    const node = texture3D(value)
-    node.updateMatrix = false
-    return node
-  })
-  const tables = study.phaseWeights.map(value => {
-    const node = texture3D(value)
-    node.updateMatrix = false
-    return node
-  })
+  const volumes = study.skyCache.map(value => texture3D(value))
+  const tables = study.phaseWeights.map(value => texture3D(value))
   let weights: Node<'float'>[] = []
   return {
     prepareSkylight: (direction: Node<'vec3'>) => {

@@ -11,19 +11,19 @@ This port is not on npm. Pack a tarball from a clone and install it, as the
 
 Peer dependencies:
 
-- `three >=0.187.0 <0.188.0`, unpatched; development and recipes pin 0.187.0.
+- `three >=0.188.0 <0.189.0`, unpatched; development and recipes pin 0.188.0.
   Use the vendored `0.19.1+fork.8` atmosphere and `0.9.1+fork.8` geospatial
   builds together. They retain the struct-layout, four-lane intersection and
   scattering-LUT fixes and emit explicit shader/value uniform types for r187.
   The npm builds still read the removed `struct().layout` API at import time.
   Pin both packages with the recipe's `overrides` so one copy of each resolves.
-  `test/threeStructCompat.test.ts` installs the packed package with stock r187,
+  `test/threeStructCompat.test.ts` installs the packed package with stock r188,
   verifies the fork imports/types, and checks the npm builds' import refusal.
 - `@takram/three-atmosphere ^0.19.1`
 - `@takram/three-geospatial ^0.9.1`
 
-Use `@types/three` matching your three minor version. The packed-package checks use stock
-three 0.187.0 with `@types/three` 0.187.0 and the fork builds; see the
+The published declarations currently lag the runtime by one revision. The packed-package checks use stock
+three 0.188.0 with `@types/three` 0.187.0 and the fork builds; see the
 [install section](README.md#install) for the consumer pins.
 Those checks use TypeScript's `skipLibCheck: true` for upstream declaration
 compatibility. This skips dependency declaration checking, not application
@@ -374,8 +374,8 @@ invalidates the reuse. Ordinary post-process consumers need no extra call.
 | WebGL2 (fallback)   | Unsupported | Call `assertWebGPUSupported(renderer)` — see below.         |
 | Perspective camera  | **Full**    | The only projection the reference supports.                |
 | Orthographic camera | Unsupported | Same as the reference — see below.                         |
-| three 0.187.0, stock | Consumer baseline | With `@types/three` 0.187.0 and the fork atmosphere/geospatial builds pinned by `overrides`. Import/build checks and native installed-recipe checks are separate qualifications; workspace parity evidence does not substitute for either. |
-| three 0.187.0 + npm `@takram` builds | Unsupported | The npm builds fail at import because r185 removed `struct().layout` ([three-geospatial#111](https://github.com/takram-design-engineering/three-geospatial/issues/111)). Use the fork builds. |
+| three 0.188.0, stock | Consumer baseline | With `@types/three` 0.187.0 and the fork atmosphere/geospatial builds pinned by `overrides`. Import/build checks and native installed-recipe checks are separate qualifications; workspace parity evidence does not substitute for either. |
+| three 0.188.0 + npm `@takram` builds | Unsupported | The npm builds fail at import because r185 removed `struct().layout` ([three-geospatial#111](https://github.com/takram-design-engineering/three-geospatial/issues/111)). Use the fork builds. |
 | Chrome on Apple Metal | Hardware tested | The local hardware checks use Chrome with `--enable-unsafe-webgpu`; this is not cross-browser qualification. |
 | Edge / Safari / Firefox | Unverified | Native WebGPU availability alone does not establish this package's compatibility. |
 | `subgroups` feature | Optional    | Only `lightShaftsHalfResolution` uses it (quad operations in the march); without it the flag is ignored and the shafts march per fragment. three requests the feature whenever the adapter offers it. |

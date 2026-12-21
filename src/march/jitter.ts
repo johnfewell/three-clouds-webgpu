@@ -36,8 +36,6 @@ export function getSTBN(
   const stbn =
     'isTextureNode' in stbnTexture ? stbnTexture : texture3D(stbnTexture)
   const { width, height, depth } = (stbn.value as Data3DTexture).image
-  // vec3 uv: keep the 2D uv-matrix transform off (JoinNode arity)
-  stbn.updateMatrix = false
   return Fn(() => {
     return stbn
       .sample(

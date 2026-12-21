@@ -149,22 +149,22 @@ describe('TSL Graph Construction and Compilation', () => {
     pass.dispose()
   })
 
-  it('demonstrates call-depth independent stateKey in r187 RenderContexts (three.js r187, upstream pull 35014)', () => {
+  it('demonstrates call-depth independent buildKey in r188 RenderContexts', () => {
     const fakeRenderer = {
       getClearDepth: () => 1,
       getClearStencil: () => 0
     }
     const contexts = new RenderContexts(fakeRenderer)
 
-    // In r187, RenderContexts.get accepts (renderTarget, mrt, callDepth, camera)
-    // and populates stateKey independent of callDepth
+    // In r188, RenderContexts.get accepts (renderTarget, mrt, callDepth, camera)
+    // and populates buildKey independent of callDepth
     const rcDepth0 = contexts.get(null, null, 0, null)
     const rcDepth1 = contexts.get(null, null, 1, null)
 
     // Both contexts represent compatible attachments at different depths
-    expect(rcDepth0.stateKey).toBeDefined()
-    expect(rcDepth1.stateKey).toBeDefined()
-    expect(rcDepth0.stateKey).toBe(rcDepth1.stateKey)
+    expect(rcDepth0.buildKey).toBeDefined()
+    expect(rcDepth1.buildKey).toBeDefined()
+    expect(rcDepth0.buildKey).toBe(rcDepth1.buildKey)
     // But have separate bindings context keys per depth
     expect(rcDepth0).not.toBe(rcDepth1)
   })

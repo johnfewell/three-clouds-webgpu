@@ -1,4 +1,4 @@
-# API reference: three-clouds-webgpu 0.1.0-alpha.10
+# API reference: three-clouds-webgpu 0.1.0-alpha.11
 
 Generated from this version’s public TypeScript surface, JSDoc and runtime defaults. Start with recommended integration; the advanced and reference groups remain exported for compatibility, not as required setup steps.
 

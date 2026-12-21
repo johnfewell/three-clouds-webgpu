@@ -18,7 +18,7 @@ import {
   texture3D as tslTexture3D,
   uniform
 } from 'three/tsl'
-import type { Storage3DTexture, TextureNode, UniformNode } from 'three/webgpu'
+import type { TextureNode, UniformNode } from 'three/webgpu'
 
 import type { CloudsContext } from './CloudsContext'
 import { defaults } from './qualityPresets'
@@ -115,15 +115,6 @@ export interface OwnedPlaceholders {
   stbn: Data3DTexture
 }
 
-// 3D samples take a vec3 uv, and a node created without a uv applies the 2D uv
-// matrix (a JoinNode arity error). Any 3D texture, including a procedural
-// Storage3DTexture
-function texture3DNode(tex: Data3DTexture | Storage3DTexture) {
-  const node = tslTexture3D(tex)
-  node.updateMatrix = false
-  return node
-}
-
 export function createParameterUniforms(
   ctx: CloudsContext
 ): ParameterUniforms & { placeholders: OwnedPlaceholders } {
@@ -173,13 +164,13 @@ export function createParameterUniforms(
     ),
     coverage: uniform(ctx.coverage).setName('parameter_coverage'),
 
-    shapeTexture: texture3DNode(ctx.resolvedShapeTexture ?? placeholders.shape),
+    shapeTexture: tslTexture3D(ctx.resolvedShapeTexture ?? placeholders.shape),
     shapeRepeat: uniform(ctx.shapeRepeat).setName('parameter_shapeRepeat'),
     shapeOffset: uniform(ctx.derivedShapeOffset).setName(
       'parameter_shapeOffset'
     ),
 
-    shapeDetailTexture: texture3DNode(
+    shapeDetailTexture: tslTexture3D(
       ctx.resolvedShapeDetailTexture ?? placeholders.shapeDetail
     ),
     shapeDetailRepeat: uniform(ctx.shapeDetailRepeat).setName(

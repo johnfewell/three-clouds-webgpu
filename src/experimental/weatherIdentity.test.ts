@@ -23,7 +23,7 @@ import { ProceduralWeather } from './proceduralWeather'
 // every sibling: same recipe, comparable literals. normalizeWGSL replaces
 // three's nodeVar3 counters, so a node added elsewhere does not move them
 
-const MAIN_COMMIT = 'r187 migration'
+const MAIN_COMMIT = 'r188 migration'
 
 const digest = (wgsl: string): string =>
   createHash('sha256').update(normalizeWGSL(wgsl)).digest('hex')
@@ -31,7 +31,7 @@ const digest = (wgsl: string): string =>
 // The generator and the march's consumer of it: two graphs this feature could
 // have perturbed and did not
 
-// Re-measured with the stock r187 compiler and matching declarations
+// Re-measured with the stock r188 compiler
 const MAIN = {
   localWeatherGenerator:
     '4b639ce612209cf33ecd163e83b6100d63fa2815f18afbff28391d3296d23f3b',

@@ -14,7 +14,7 @@ Use Node 24 and pnpm 11.8.0. From your copied folder:
 
 ```sh
 mkdir -p vendor
-cp /absolute/path/to/three-clouds-webgpu-0.1.0-alpha.10.tgz vendor/three-clouds-webgpu.tgz
+cp /absolute/path/to/three-clouds-webgpu-0.1.0-alpha.11.tgz vendor/three-clouds-webgpu.tgz
 cp /absolute/path/to/checkout/vendor/takram-three-atmosphere-0.19.1+fork.8.tgz vendor/
 cp /absolute/path/to/checkout/vendor/takram-three-geospatial-0.9.1+fork.8.tgz vendor/
 shasum -a 256 vendor/takram-*.tgz
@@ -29,7 +29,7 @@ Substitute the real input archive path, but keep the destination filename:
 lockfile for subsequent `pnpm install --frozen-lockfile` runs. Serve over
 localhost or HTTPS in a browser with native WebGPU; WebGL fallback is rejected.
 
-Copy both fork archives from the same r187 checkout. Their SHA-256 values are:
+Copy both fork archives from the same r188 checkout. Their SHA-256 values are:
 
 - `takram-three-atmosphere-0.19.1+fork.8.tgz`: `829ec23b8754700f93e9764b8473924ac4995c634dccd6e96401f5b944eb34e1`
 - `takram-three-geospatial-0.9.1+fork.8.tgz`: `10127715aeb9ac35e7d7e8bf443817d08e9bae845851810d5471628c3b91be25`
@@ -39,7 +39,7 @@ carry the runtime fixes and explicit uniform types required by r187. Override
 both names so one copy of each package resolves; pnpm records their integrity
 hashes in the generated lockfile.
 
-The exact baseline is stock Three.js 0.187.0, atmosphere 0.19.1+fork.8,
+The exact baseline is stock Three.js 0.188.0, atmosphere 0.19.1+fork.8,
 geospatial 0.9.1+fork.8, `@types/three` 0.187.0, TypeScript 5.9.2 and Vite 7.3.6.
 React/React DOM 19.2.8 and Fiber 9.7.0 are explicit dependencies.
 

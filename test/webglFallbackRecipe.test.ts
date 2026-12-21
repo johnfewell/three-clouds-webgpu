@@ -247,7 +247,7 @@ describe('the WebGL fallback recipe', () => {
       devDependencies: Record<string, string>
     }
     expect(manifest.dependencies).toMatchObject({
-      three: '0.187.0',
+      three: '0.188.0',
       '@takram/three-clouds': '0.7.6',
       '@takram/three-atmosphere': '0.19.1',
       '@takram/three-geospatial': '0.9.1',

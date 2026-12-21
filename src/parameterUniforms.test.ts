@@ -213,7 +213,6 @@ describe('placeholder filters decide the sampling instruction', () => {
     const { compileWGSL } = await import('../test/helpers/compileWGSL')
     const { Fn, texture3D, vec3, vec4 } = await import('three/tsl')
     const node = texture3D(tex)
-    ;(node as unknown as { updateMatrix: boolean }).updateMatrix = false
     return compileWGSL(Fn(() => vec4(node.sample(vec3(0.5, 0.5, 0.5)).r))())
       .fragment
   }

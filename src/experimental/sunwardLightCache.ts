@@ -610,12 +610,6 @@ function createVolume(spec: SunwardCacheFormatSpec): Storage3DTexture {
   return volume
 }
 
-function createVolumeSampler(volume: Storage3DTexture): TextureNode {
-  const node = texture3D(volume)
-  node.updateMatrix = false
-  return node
-}
-
 // Fixed-size numeric snapshot of non-time-varying density inputs so runtime
 // slider, layer, or domain edits trigger a clean full refresh without heap
 // allocations per frame
@@ -812,17 +806,17 @@ export class SunwardLightCache {
     this._lightingTexA = createVolume(spec)
     this._lightingTexB = createVolume(spec)
     if (this._extinctionNode == null) {
-      this._extinctionNode = createVolumeSampler(this._densityTex)
+      this._extinctionNode = texture3D(this._densityTex)
     } else {
       this._extinctionNode.value = this._densityTex
     }
     if (this._lightingNodeA == null) {
-      this._lightingNodeA = createVolumeSampler(this._lightingTexA)
+      this._lightingNodeA = texture3D(this._lightingTexA)
     } else {
       this._lightingNodeA.value = this._lightingTexA
     }
     if (this._lightingNodeB == null) {
-      this._lightingNodeB = createVolumeSampler(this._lightingTexB)
+      this._lightingNodeB = texture3D(this._lightingTexB)
     } else {
       this._lightingNodeB.value = this._lightingTexB
     }

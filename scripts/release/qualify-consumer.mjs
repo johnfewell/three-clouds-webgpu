@@ -39,8 +39,8 @@ const VENDORED = /^file:\.\/vendor\/([^/]+\.tgz)$/
 const REPOSITORY = resolve(import.meta.dirname, '../..')
 // The stock three releases a recipe may qualify on, each with its types. The
 // recipes pin the first, and --three writes another into each recipe copy
-const THREE_RELEASES = { '0.187.0': '0.187.0' }
-const DEFAULT_THREE = '0.187.0'
+const THREE_RELEASES = { '0.188.0': '0.187.0' }
+const DEFAULT_THREE = '0.188.0'
 
 export function selectThree(version = DEFAULT_THREE) {
   insist(
@@ -325,9 +325,8 @@ function installedVersions(root, manifest, three) {
       versions['@types/three'].version === three.types,
     `Qualification requires stock three ${three.version} with @types/three ${three.types}`
   )
-  const minor = version => version.split('.').slice(0, 2).join('.')
   insist(
-    minor(versions['@types/three'].version) === minor(versions.three.version),
+    THREE_RELEASES[versions.three.version] === versions['@types/three'].version,
     'Three runtime/types mismatch'
   )
   return versions
@@ -670,7 +669,7 @@ if (
   }
   if (positional.length !== 1 || positional[0].startsWith('-')) {
     console.error(
-      'Usage: pnpm pack:qualify archive.tgz [--three 0.187.0] [--receipt path.json] [--keep-projects]'
+      'Usage: pnpm pack:qualify archive.tgz [--three 0.188.0] [--receipt path.json] [--keep-projects]'
     )
     process.exitCode = 1
   } else {

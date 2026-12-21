@@ -26,13 +26,13 @@ import {
   type ConvectiveDeps
 } from './convectiveProfile'
 
-// Default sampler snapshots refreshed for the stock r187 compiler
+// Default sampler snapshots refreshed for the stock r188 compiler
 // The enabled, disabled and zero-strength comparisons below remain separate
 const MAIN_WEATHER_SHA256 =
   '85ed6d94d0fd95a13af2541780bc70305eadefadd033ab54a5409ff263f44624'
 
 const MAIN_MEDIA_SHA256 =
-  '98be9e875ac1f7a6bd3d7bbd02d2a23879f9beda9a7167cc1a947b48ff418700'
+  'e2176814c2c8abc21d3e0721f5a09e8d82c2d305ebdc4115a9537c6f509de664'
 
 interface PassInternals {
   convectiveDeps: (

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "b6a2c6b294f685cb4822f1cca4c20f6415531edee1e8f8ea3171a82489902d73",
+  "sourceFingerprint": "2922123639749fb819a81e470fa9f2cc0a36eefacebcc79833c8f5d87b250e1c",
   "files": {
     ".github/workflows/ci.yml": {
       "mode": "100644",
@@ -20,7 +20,7 @@
     },
     "CHANGELOG.md": {
       "mode": "100644",
-      "sha256": "b1cfbec3b9d764e67a404a9b98b6bba5025779eac91ae94d544534f74d1e8e24"
+      "sha256": "3c171abf7d679cc6a99a68276a0eec2c9a3656bd9a68be7b77a7c15fcfa51a9d"
     },
     "CONTRIBUTING.md": {
       "mode": "100644",
@@ -28,7 +28,7 @@
     },
     "INTEGRATION.md": {
       "mode": "100644",
-      "sha256": "ff2d74673f62e0dbe9f2e2dbce2debb57a2468a89186c781715b74f1a5133714"
+      "sha256": "3f567a0212ee4fbfd5c00b0409149a0111cd30243cce28da9533b4fb8448db7b"
     },
     "LICENSE": {
       "mode": "100644",
@@ -36,7 +36,7 @@
     },
     "README.md": {
       "mode": "100644",
-      "sha256": "8c741f9114557227b1d2f9413b2f9ab525d014a0371d7f154eb1432c9b0b61d2"
+      "sha256": "f601c25a8fedd8f55c0490496a1bb21bff04fe3f38dc18654c425df3eb257802"
     },
     "THIRD_PARTY_NOTICES.md": {
       "mode": "100644",
@@ -44,7 +44,7 @@
     },
     "WEBGPU.md": {
       "mode": "100644",
-      "sha256": "56b84e69fa9ee53f9c78d9398560a8a6b6b55a2d31e4ee2a9a0c5857e6f7ed0f"
+      "sha256": "bd60b2c5a24faad026f4878f06be630e935d361522174466bb57b37a803b7a43"
     },
     "assets/local_weather.png": {
       "mode": "100644",
@@ -384,7 +384,7 @@
     },
     "docs/API.md": {
       "mode": "100644",
-      "sha256": "3bcc9367d84375e5ab2601da93093af80dcd55c1fc1495fe73d64c890a28ad59"
+      "sha256": "92b446ad7583461f15fcb6c42906128f8a6671269364e4be4813079e1c1c500d"
     },
     "docs/BENCHMARKS.md": {
       "mode": "100644",
@@ -392,7 +392,7 @@
     },
     "docs/CONSUMER_CONTRACT.md": {
       "mode": "100644",
-      "sha256": "a6a4a39641bde40ac6704ab1175b905a210e11ac2160e5f234e549990759c048"
+      "sha256": "f14004908a4b29e8e8215792dca72270a9354498af08bd38883fff2584df322e"
     },
     "docs/EXPERIMENTAL.md": {
       "mode": "100644",
@@ -404,7 +404,7 @@
     },
     "docs/RELEASE.md": {
       "mode": "100644",
-      "sha256": "e69b838e3ca117d9485bb9dd08fed7c4f1cf52fcb6eb3d6cfaae4c189cae8372"
+      "sha256": "e1854e7d2e655acb976def77c11ea5afcaac769ca8dc3a99a57a265b703b2890"
     },
     "docs/adr/001-render-graph.md": {
       "mode": "100644",
@@ -536,7 +536,7 @@
     },
     "examples/basic/package.json": {
       "mode": "100644",
-      "sha256": "2adc4423fd88b23cf8ad2bbc148c6ca0898b323d1d58329e2508b93723da68c9"
+      "sha256": "18af55707d2353913941dcff14e6b89c5667ba59e0995541d488ba66efb0a496"
     },
     "examples/basic/src/main.ts": {
       "mode": "100644",
@@ -556,7 +556,7 @@
     },
     "examples/demo/package.json": {
       "mode": "100644",
-      "sha256": "df37e338e0c5713cc7ef79f7d300dce84064cc5f05d6fb594ade00c735db26a6"
+      "sha256": "a8b9e571f3091dee7b7545aa3ebfa39251cf8b402edc6412d9fb4a358ab64211"
     },
     "examples/demo/scripts/film.mjs": {
       "mode": "100644",
@@ -852,7 +852,7 @@
     },
     "examples/parity/e2e/p0.spec.ts": {
       "mode": "100644",
-      "sha256": "51c1cd902bc2986cde82692dde89b626244e7f1f023313c0c8e49a4ef2a46f77"
+      "sha256": "9a147118fb7a6bb143b3a1c89ffd38a29308c7106ec57a0b7327d995d0659032"
     },
     "examples/parity/e2e/p1.spec.ts": {
       "mode": "100644",
@@ -928,7 +928,7 @@
     },
     "examples/parity/package.json": {
       "mode": "100644",
-      "sha256": "f77ff8b0d0f3a88396058717d03cc820973e641771aef5ad4a6d978ccc206634"
+      "sha256": "a36dc73eece1e3451759203997d76aacc5bc8c68ce77e529a331ad4ebf79d3aa"
     },
     "examples/parity/probes/local-weather-intermediate.html": {
       "mode": "100644",
@@ -1124,11 +1124,11 @@
     },
     "examples/parity/scripts/consumer-native/transport.d.mts": {
       "mode": "100644",
-      "sha256": "6d983284de0d66bc92a8f178ffe3343250fb32b049c01acca515473c71d1a7b6"
+      "sha256": "02c6342f4b2414223c719704e9eeb97997c9e4533420f61ad3dc0538c050fb0d"
     },
     "examples/parity/scripts/consumer-native/transport.mjs": {
       "mode": "100644",
-      "sha256": "cda121104c06540061b2442175b42eed873eb8ef392d745fbf2c8dee9b2bfb8d"
+      "sha256": "c6316193227f0ad655171350e0be3d152e2b889e50c79386857e9beca2994de2"
     },
     "examples/parity/scripts/flipFamily.d.ts": {
       "mode": "100644",
@@ -1672,7 +1672,7 @@
     },
     "examples/r3f/package.json": {
       "mode": "100644",
-      "sha256": "4376dbb636f20a70125d2ec62731c91d57d1ea2c60ed747c4e86f8bc6294472b"
+      "sha256": "11c3e19f9eba58962d32b5911554c340f1017ad228f6b21b21d20a05898b88c1"
     },
     "examples/r3f/src/App.tsx": {
       "mode": "100644",
@@ -1748,7 +1748,7 @@
     },
     "examples/storybook/package.json": {
       "mode": "100644",
-      "sha256": "ed768a2f7be01601b6577b98543fea9e4222e2206084ea91279b556a086060c5"
+      "sha256": "1d8e15d821395294c856500a84b6c45056a53e0272d90bb17fac003e62df3716"
     },
     "examples/storybook/public/maps/global_weather.png": {
       "mode": "100644",
@@ -2304,7 +2304,7 @@
     },
     "examples/tiles/package.json": {
       "mode": "100644",
-      "sha256": "6b70b61473e21f529a9fe432548ba91ccdf9a5896e5f21d2b30fdf3a42260665"
+      "sha256": "7a37c2f3643f9dc4eaf5e13684188b2fc01c72afa094916ea965416284575d83"
     },
     "examples/tiles/src/TileMaterialReplacementPlugin.ts": {
       "mode": "100644",
@@ -2324,7 +2324,7 @@
     },
     "package.json": {
       "mode": "100644",
-      "sha256": "f569c47fa98d8d15e511ad0e41b647c4d5070adc022adb4223f4fe35cf307272"
+      "sha256": "d2066e330c2a30c7e1533653c3e616930c3ced672643bc4cf757daa058e3e716"
     },
     "parity/results/0/README.md": {
       "mode": "100644",
@@ -3200,15 +3200,15 @@
     },
     "pnpm-lock.yaml": {
       "mode": "100644",
-      "sha256": "a893674e0e3e40597823188f0ce88fec513b14cdef336464865e31c7465eea54"
+      "sha256": "5fb7a1aa6ec04544a9e5a79b6fd3d7c42d09e3ac5187c143e70b4d5503022329"
     },
     "pnpm-workspace.yaml": {
       "mode": "100644",
-      "sha256": "96936e104b8840eba225e2f09a1dd56a047114ff449837dc593165467c0dffad"
+      "sha256": "0029a7f6e7bceb80f66ddf35306492b80e512191c157ddac3467450a59f8786c"
     },
     "recipes/r3f/README.md": {
       "mode": "100644",
-      "sha256": "6f8737cddab7c56c2ca7c01228bdb658a6545db1d571abe803157533272a8844"
+      "sha256": "eea5cb57c2a6d21d8641615fb716aaa7ee4f99e9114f959cb7bb40a2b579b6c7"
     },
     "recipes/r3f/index.html": {
       "mode": "100644",
@@ -3216,11 +3216,11 @@
     },
     "recipes/r3f/package.json": {
       "mode": "100644",
-      "sha256": "b92209e846261cbac98b1d03aa9825fa9242a203dc3e4766fc750992b8bc4793"
+      "sha256": "a90d93b4e3c995e572f61f3d083f9a09f3a030ce21d476e721d7ba825cf8d078"
     },
     "recipes/r3f/pnpm-workspace.yaml": {
       "mode": "100644",
-      "sha256": "6ff6255c740b65730eb8f600b30cda09c085860b4c9fa185a585151c302a45f3"
+      "sha256": "b38ef87a3a835e9dcf636e66faa5a389253c06766673d3029e40f696a196be17"
     },
     "recipes/r3f/src/Scene.tsx": {
       "mode": "100644",
@@ -3244,7 +3244,7 @@
     },
     "recipes/vanilla/README.md": {
       "mode": "100644",
-      "sha256": "d62cdd6c42f5b500d9172ab5798c5b8571210d2ee2a6c51eff492038fb30cf9b"
+      "sha256": "dcdaac9eefb5620a7c2f93046faf79af2626b6ccf0b7c470805ad8006c9bf55a"
     },
     "recipes/vanilla/index.html": {
       "mode": "100644",
@@ -3252,11 +3252,11 @@
     },
     "recipes/vanilla/package.json": {
       "mode": "100644",
-      "sha256": "147c1ded46e2a1b10430a7005c8ff718f8abcb15ed0dc24d182d5320759a7915"
+      "sha256": "25619f06fd6d81ab12b00e56fbe1b0a6271a79026b38c318265bf6d3a63e6603"
     },
     "recipes/vanilla/pnpm-workspace.yaml": {
       "mode": "100644",
-      "sha256": "6ff6255c740b65730eb8f600b30cda09c085860b4c9fa185a585151c302a45f3"
+      "sha256": "b38ef87a3a835e9dcf636e66faa5a389253c06766673d3029e40f696a196be17"
     },
     "recipes/vanilla/src/assets.ts": {
       "mode": "100644",
@@ -3284,7 +3284,7 @@
     },
     "recipes/webgl-fallback/README.md": {
       "mode": "100644",
-      "sha256": "b44169982ce4b114ab7bacfb6ef8b0c46a783e7e80066a7d40a91bdbad02ee25"
+      "sha256": "b5f6565aa7dfab59396a4a313b61e3b4830feda4e50c901a0b17f324de56e2b4"
     },
     "recipes/webgl-fallback/index.html": {
       "mode": "100644",
@@ -3292,11 +3292,11 @@
     },
     "recipes/webgl-fallback/package.json": {
       "mode": "100644",
-      "sha256": "ce48b735accb58ca5e72c99e76012ee90c544e13b4417ac60132bd26add3ef21"
+      "sha256": "ab94b701977276bc6394b60a122e69302a0eb9fb1ea2884dd31000ea5cf9d186"
     },
     "recipes/webgl-fallback/pnpm-workspace.yaml": {
       "mode": "100644",
-      "sha256": "d70e335daa0996e78eb0bc7f403a4adb181ac9bafdd3a9a6f8095362f8f2f0bf"
+      "sha256": "f07aff7c2a39922660438ae51ef7fb35be08987d9f4bf9b30c8308dac7c66025"
     },
     "recipes/webgl-fallback/src/assets.ts": {
       "mode": "100644",
@@ -4392,7 +4392,7 @@
     },
     "scripts/release/qualify-consumer.mjs": {
       "mode": "100644",
-      "sha256": "34ad3dd44831bceb4ce983d916999fcce840b5b320d12ff36bb3666e80f9bd66"
+      "sha256": "22d2f28f9e3746cc41d3d242b0fb2bd57e84a0bc1fbeb7bbf41911262d54d635"
     },
     "scripts/setup-assets.mjs": {
       "mode": "100644",
@@ -4552,7 +4552,7 @@
     },
     "src/density/layerStructure.test.ts": {
       "mode": "100644",
-      "sha256": "04af24322c549f266e6248e712beeac7ac91323e3009c649b687af40cfd0ce62"
+      "sha256": "d1b5f808c5814bc432d1c764bf09a97cdc1ba491075a43ddcbc64ec12db966b1"
     },
     "src/density/sampleShape.test.ts": {
       "mode": "100644",
@@ -4644,7 +4644,7 @@
     },
     "src/experimental/cloudTypeMap.digest.test.ts": {
       "mode": "100644",
-      "sha256": "b6220decba43a5cb83f333874aff5bfd50d56259dd4922cd01301b1c44f0cf91"
+      "sha256": "d48391c1e4bbede67fae4a4fb2342bb521786a57e554060eb77765a283b2c0e2"
     },
     "src/experimental/cloudTypeMap.test.ts": {
       "mode": "100644",
@@ -4684,11 +4684,11 @@
     },
     "src/experimental/convectiveCloudTypeComposition.test.ts": {
       "mode": "100644",
-      "sha256": "329a9ee4032f5b1336079adce1881d4154da87bebc158bd495204e07d366df14"
+      "sha256": "30b0eb46f8624138f7ab87ce0b4dd79738d2d28309483ba283c3fc7bc40eb3bb"
     },
     "src/experimental/convectiveProfile.digest.test.ts": {
       "mode": "100644",
-      "sha256": "77fd89520ea12a817b5b81efb217f523e2e21ae206bd41a2eb1c21fc5d93e803"
+      "sha256": "4bcfd443d819c5d5abc3dc3dfd4c990beb39019bde3c07669583cec7a7327e9d"
     },
     "src/experimental/convectiveProfile.test.ts": {
       "mode": "100644",
@@ -4700,7 +4700,7 @@
     },
     "src/experimental/defaultOutputDigest.test.ts": {
       "mode": "100644",
-      "sha256": "586b05efe4ff79070c73cc4b7feb8665f7656af489965e19a577c89bfb06d812"
+      "sha256": "7bcaf5710789f7624677a61ee5f119a450d67c1f9740e549df1c3187913e0405"
     },
     "src/experimental/directionalSkylight.test.ts": {
       "mode": "100644",
@@ -4728,7 +4728,7 @@
     },
     "src/experimental/evolvingWeatherDigest.test.ts": {
       "mode": "100644",
-      "sha256": "9f10df981abc3ccaf0b084c366b429ce96bb8bb63efc53691cb813936119045d"
+      "sha256": "fceed13abce72bb388a76fb6bdf57173be9504e69adc391f7803360e1a96a888"
     },
     "src/experimental/globalWeather.test.ts": {
       "mode": "100644",
@@ -4744,7 +4744,7 @@
     },
     "src/experimental/lightingStudy.ts": {
       "mode": "100644",
-      "sha256": "14aee7e169a2e20a466184910e789c6b1439532885793636302bc6ad47412fd2"
+      "sha256": "dbd1f5aa65333452358cacf2e7ed4b10bdc74dcb49bd70ab20fab6ea45cf9a74"
     },
     "src/experimental/lightingStudyDiffusion.ts": {
       "mode": "100644",
@@ -4752,7 +4752,7 @@
     },
     "src/experimental/lightingStudySky.ts": {
       "mode": "100644",
-      "sha256": "09ae11d6b5a4e7dc8c22bbe7553f94d5eeb8c152045ee818b391a278d3dbbf92"
+      "sha256": "1e0ab82a00164895f3bb2d1c1e33cfaf869b6bede8cc65f4477e07c63c22d7db"
     },
     "src/experimental/lightning.digest.test.ts": {
       "mode": "100644",
@@ -4848,7 +4848,7 @@
     },
     "src/experimental/sunwardLightCache.ts": {
       "mode": "100644",
-      "sha256": "7174f3741ed84235e81c6eda2eeaae19bf88e812c310dbef3c5639c220f22a54"
+      "sha256": "0863fe35d581f0426d465e33c48821486cc0ce81bee592edf64b3f704a3e384a"
     },
     "src/experimental/targets.test.ts": {
       "mode": "100644",
@@ -4872,7 +4872,7 @@
     },
     "src/experimental/weatherIdentity.test.ts": {
       "mode": "100644",
-      "sha256": "3b9588abaee5d5e5af9da213839f1fea0025ff3bfa50d332e90936ffab021aeb"
+      "sha256": "0a1f5678a2eb13d1fca1bfd58e8dc4aa7badf3ddcbcfc8f41181074b442b2cba"
     },
     "src/index.ts": {
       "mode": "100644",
@@ -4932,7 +4932,7 @@
     },
     "src/lighting/sunSkyLight.ts": {
       "mode": "100644",
-      "sha256": "78c3b3edbaf650302c11e4471107d3ab51eb21db1d86c80a239dc6e5088d5bcf"
+      "sha256": "167b47c45db52bc76dacabc5e38514f035161b83e0db3fd21117981576d9905a"
     },
     "src/march/aerialPerspective.test.ts": {
       "mode": "100644",
@@ -5004,7 +5004,7 @@
     },
     "src/march/jitter.ts": {
       "mode": "100644",
-      "sha256": "06c5b700ddede522e8f155f5a34fe4263eb4c03283fc39acbb7a5d7faa17c7e3"
+      "sha256": "29379a1cd66bf1335755dc36bc44a47bc799883324948a63975b1dede87f6c8b"
     },
     "src/march/logDepthPrecision.test.ts": {
       "mode": "100644",
@@ -5100,11 +5100,11 @@
     },
     "src/parameterUniforms.test.ts": {
       "mode": "100644",
-      "sha256": "41ab5b44ebfddc2b6a36e49b6151a2491fecfb099b9cab4453e81689ddc2470b"
+      "sha256": "aa67400b8b42e7cac8c9c12c4379aa1a3b77b95189125f2f1b3a452a1c3b6e10"
     },
     "src/parameterUniforms.ts": {
       "mode": "100644",
-      "sha256": "7a939923f8bf563afce486a2c14c80164b557365832012cb3f1fe59a4af225d2"
+      "sha256": "087d919abb7d665a2ccbafdd01d64f171dcacb5de9f0440ad747c8e9a25afe17"
     },
     "src/pass/compositeNodes.test.ts": {
       "mode": "100644",
@@ -5124,11 +5124,11 @@
     },
     "src/pass/graphVariantDigest.baseline.json": {
       "mode": "100644",
-      "sha256": "648d2b68da53ead7a8c1b24466011cb754f033da6fb6bb102a4a9255aae33bf8"
+      "sha256": "6c58d476651b6c2e8d74a3af5ab894120bccb20d9f2645c217cc3236099c195d"
     },
     "src/pass/graphVariantDigest.test.ts": {
       "mode": "100644",
-      "sha256": "c8219ad1f7374d555d0061b1433cba3e85a1b68b24dab7fbe7e2efd127d3259b"
+      "sha256": "36d613aa9e46983a9e4ed037471200bedb72a5a0038d1b70adfece5509b78936"
     },
     "src/pass/marchGraph.ts": {
       "mode": "100644",
@@ -5528,7 +5528,7 @@
     },
     "test/compilationStages.test.ts": {
       "mode": "100644",
-      "sha256": "9cabbdc86ab54ea345dfd2acb1d6c4ab1d5ca25d74acff764fd359112780a9a7"
+      "sha256": "ee2aef9cd9132ddfd195c4ce704f938c29cb33c3af331828814d6929b968e6e5"
     },
     "test/consoleFilters.test.ts": {
       "mode": "100644",
@@ -5536,11 +5536,11 @@
     },
     "test/consumerNative.test.ts": {
       "mode": "100644",
-      "sha256": "97c3a4f70e5f5d608d540e947c5dfd1d88eddf8c09db10716d29724f2944f656"
+      "sha256": "297643c1a054f02f2669481de31bd1d0d767f5202e4e0ac85a33d0fcaaef71af"
     },
     "test/consumerQualification.test.ts": {
       "mode": "100644",
-      "sha256": "35ed29af9a19d9a492d9db64e1b92cdd1400be0d60747940f5a4ec9abae57152"
+      "sha256": "e411a97cecbdf505749e0967e176b47b9d7bd389f9fd8651141abc22f12ba6ee"
     },
     "test/demoGround.test.ts": {
       "mode": "100644",
@@ -5620,11 +5620,11 @@
     },
     "test/helpers/compileWGSL.test.ts": {
       "mode": "100644",
-      "sha256": "0a61624839a5f547904daf470f79d357afae49332836d8549b4290687b11aa69"
+      "sha256": "da25144fab227324095cdb0e23bcaf54d1f6c48def69093b860a2c4df8e111d7"
     },
     "test/helpers/compileWGSL.ts": {
       "mode": "100644",
-      "sha256": "437738d89fb2f62acbfe9735ad35cb4ab6a20cc5a51fd9fe37c267809af7aefe"
+      "sha256": "4692e5effcb65a3bf133dae01774decaadacfed05be98c57c9cbe6ec93d5ff23"
     },
     "test/helpers/consoleFilters.ts": {
       "mode": "100644",
@@ -5644,11 +5644,11 @@
     },
     "test/helpers/defaultChainDigest.ts": {
       "mode": "100644",
-      "sha256": "73de1b73c2a58ac95f2c0998bbddc894ceece66300589ebb233612b465a5695e"
+      "sha256": "4f525265d7156baf3076e98f705c85872030b84beb7c44ba5d49d269199dbd38"
     },
     "test/helpers/densityGraph.ts": {
       "mode": "100644",
-      "sha256": "882dbd968874c414959b616cd830f5e9fe72d7b633b54ac0376cc2a9c7cb38d3"
+      "sha256": "752f9fc46e3a614816410c0aab6795ad4fb2078c2f3dcbb1f5598794e2216c44"
     },
     "test/helpers/gitTreeGuard.ts": {
       "mode": "100644",
@@ -5772,7 +5772,7 @@
     },
     "test/recipes.test.ts": {
       "mode": "100644",
-      "sha256": "2012b5e6d22e7e4379fec858d7886bddf38f39ad2ba0a5a24e58c847f4f0a020"
+      "sha256": "f9ff81422e3bad22aef217942efdbcf9236cd28e3442f6fca0b27cb7f38af465"
     },
     "test/results-hygiene.test.ts": {
       "mode": "100644",
@@ -5816,11 +5816,11 @@
     },
     "test/threePeerRange.test.ts": {
       "mode": "100644",
-      "sha256": "2a5e8d09697f0a57a1cf9a0302c20d3efd512ab7d169508bcc51693953e63718"
+      "sha256": "40263601391eb9e561b8bd6a8d4833f90029c4af6f9e37b8fc66d9dc6f148ef2"
     },
     "test/threeStructCompat.test.ts": {
       "mode": "100644",
-      "sha256": "b7bede9fce6edf8bf1221c5d0b76f5bf1964eab4971ed834a3fbe22284a4c3b3"
+      "sha256": "738db78d11b6b33dd173af2fde7ae1497befd8d012a0fc7424d1817326dd11bb"
     },
     "test/typecheckGate.test.ts": {
       "mode": "100644",
@@ -5828,7 +5828,7 @@
     },
     "test/webglFallbackRecipe.test.ts": {
       "mode": "100644",
-      "sha256": "c51e39ac782ae8f1656928c467593a34e6e9af0e1a7e7001a8eadcc22d9089c7"
+      "sha256": "a2280ee39eec9bc08ee4e1f2619bc029d7739f82dbfe1d20658fb99f7b9c599c"
     },
     "tsconfig.json": {
       "mode": "100644",

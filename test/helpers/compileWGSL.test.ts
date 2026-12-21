@@ -47,6 +47,13 @@ describe('compileWGSL', () => {
     console.log('Fragment WGSL excerpt:', result.fragment.slice(0, 600))
   })
 
+  it('normalises development and release banners identically', () => {
+    const shader = '// Three.js r188 - Node System\nfn main() {}'
+    expect(normalizeWGSL(shader.replace('188', '188dev'))).toBe(
+      normalizeWGSL(shader)
+    )
+  })
+
   it('normaliser makes two builds of the same graph equal', () => {
     const makeGraph = () =>
       Fn(() => float(42).mul(float(2)).clamp(0.0, 100.0))()

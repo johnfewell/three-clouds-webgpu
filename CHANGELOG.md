@@ -5,6 +5,13 @@ Notable changes to `three-clouds-webgpu`, the WebGPU/TSL port of
 describe candidate tarballs; earlier entries describe historical or unreleased
 work.
 
+## 0.1.0-alpha.11
+
+- Target Three.js r188. The examples and recipes use 0.188.0 with
+  `@types/three` 0.187.0. Keep alpha.10 for r187 applications.
+- Use the native 3D texture coordinate handling and register atmosphere
+  parameters before the shader builder reads nested lookup tables.
+
 ## 0.1.0-alpha.10
 
 - Add opt-in 4 km sunward lighting for nearby cloud decks. Enable it with

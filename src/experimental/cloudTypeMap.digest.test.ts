@@ -19,9 +19,9 @@ import { createCloudTypeMap } from './cloudTypeMap'
 
 // sha256 of normalizeWGSL(fragment) with cloudTypeMap off. Re-pinned for the
 // stbnMarch rename, then for the shells moving to the core intersection helper
-// Snapshot refreshed for the stock r187 compiler
+// Snapshot refreshed for the stock r188 compiler
 const MAIN_MARCH_FRAGMENT_SHA256 =
-  '745789521d3973cd80250ff14b42740f5b801abc0b4e111bfe6cb801b754875b'
+  'f059489f22431616973e29936d1a809bf181e7ad92ddfca9e3b5d5e630d01816'
 
 function digest(wgsl: string): string {
   return createHash('sha256').update(normalizeWGSL(wgsl)).digest('hex')

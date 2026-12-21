@@ -54,23 +54,23 @@ import {
 } from './cloudTypeMap'
 import { convectiveHeightProfileCPU } from './convectiveProfile'
 
-// r187 sha256 of normalizeWGSL(fragment), one pair per flag state
+// r188 sha256 of normalizeWGSL(fragment), one pair per flag state
 // The structural delta checks below remain independent of these snapshots
 const MAIN_CONVECTIVE_ONLY = {
-  march: '9bc4cf47e135fc490e9b4428effa2f19aceb60146931d96a8aafe3fc9a8fd323',
-  shadow: '7cb0539800bd220829771d1bca01981912c7d4fc2113db69c9bca0041a8e4e1e'
+  march: 'e5f04a7c359778b3f3d3f4b1936027bdf20f7f2b1ac2e8e18c8a7ac5642cdcd9',
+  shadow: '5c18269c6e1d25c3d908e9fa7638c60733bdbc28968035d4dfe58412ea05a8bd'
 } as const
 const MAIN_CLOUD_TYPE_MAP_ONLY = {
-  march: 'd3b7b7f80399310daa933bafa53629e5441463382082a8d54fbead914d92a9a5',
-  shadow: 'd92ac1859f4a87b240d1a1f1a576e3f12882c9a33532a8abde8cea8563a02ea6'
+  march: 'f600506c1f7625a2c10b5a9c31113e6e0bafe2c82ca18a933799030cfd269e39',
+  shadow: '59f722a961cdbba61237e679d9148f50765de7a9fc66f2ae569e400b608ab9d8'
 } as const
 const MAIN_BOTH_OFF = {
-  march: '11ca5e4683ea92167c1f1230d01f3cd5eb45bd28532123f13be725ff38b72ce1',
-  shadow: '60b3c811200ecab5a74728bce1c30d9398950bcdae96f8d3efaba1a00ecd3b04'
+  march: '209c1b265bb166a404fdc480a23d0883e9244be8bcf230af7b74cd0aee4bb1e9',
+  shadow: 'a47ed089ea319c34bd15c72944fdb4b8fc174707a5da5c51eab990494d6b9595'
 } as const
 const BOTH_ON_AFTER_FIX = {
-  march: '288655d348cb54e1aed95933a49cf610e6926b363982f39db6516bbdbb4aa96f',
-  shadow: 'fb66c85c8fc86381a1fcd4f4fbb1395a11578a0119502a7d6b12c6b27ac2eb5d'
+  march: '3fa9dfd3abc367f5c9809f8676de801cd28d26716a4dbc0f63d0fbfe225ac473',
+  shadow: '1305749dbf9b39d965f0e6f3cb66c3cf815bbf8fbeb845c4c4cfc4d37af99d26'
 } as const
 
 interface PassInternals {

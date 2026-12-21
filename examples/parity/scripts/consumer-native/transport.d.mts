@@ -26,3 +26,5 @@ export function createResponseRecorder(
     developmentModules: { react: boolean; reconciler: boolean }
   }
 ): (response: ObservedResponse) => Promise<void>
+
+export function failsConsumerConsole(type: string, text: string): boolean

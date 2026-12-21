@@ -89,8 +89,6 @@ export function compileDefaultChain(
   const structure = ctx.cloudLayers.structure
   const shape = tslTexture3D(tex3D())
   const detail = tslTexture3D(tex3D())
-  ;(shape as unknown as { updateMatrix: boolean }).updateMatrix = false
-  ;(detail as unknown as { updateMatrix: boolean }).updateMatrix = false
   const weather = createSampleWeather(
     tslTexture(tex2D()),
     uniform(new Vector2(100, 100)),

@@ -10,7 +10,7 @@ allowBuilds:
 blockExoticSubdeps: false
 minimumReleaseAgeExclude:
   - '@types/three@0.187.0'
-  - three@0.187.0
+  - three@0.188.0
 overrides:
   '@takram/three-atmosphere': file:./vendor/takram-three-atmosphere-0.19.1+fork.8.tgz
   '@takram/three-geospatial': file:./vendor/takram-three-geospatial-0.9.1+fork.8.tgz

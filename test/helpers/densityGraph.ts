@@ -71,11 +71,7 @@ export function createPlaceholder3D() {
 }
 
 function volume(): TextureNode {
-  const node = tslTexture3D(createPlaceholder3D())
-  // A uv-less 3D read: the vec2 uv transform would otherwise be applied to a
-  // vec3 and the build fails
-  ;(node as unknown as { updateMatrix: boolean }).updateMatrix = false
-  return node
+  return tslTexture3D(createPlaceholder3D())
 }
 
 export interface DensityGraphOptions {

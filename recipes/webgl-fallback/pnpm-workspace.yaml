@@ -14,4 +14,4 @@ overrides:
   '@takram/three-geospatial': file:./vendor/takram-three-geospatial-0.9.1+fork.8.tgz
 minimumReleaseAgeExclude:
   - '@types/three@0.187.0'
-  - three@0.187.0
+  - three@0.188.0

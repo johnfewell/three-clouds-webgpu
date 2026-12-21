@@ -14,7 +14,7 @@
     "@takram/three-atmosphere": "0.19.1",
     "@takram/three-geospatial": "0.9.1",
     "postprocessing": "6.39.4",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "three-clouds-webgpu": "file:./vendor/three-clouds-webgpu.tgz"
   },
   "devDependencies": {

@@ -63,6 +63,20 @@ export function createResponseRecorder(scenario, evidence) {
   }
 }
 
+// The fork.8 output textures still call this r188 no-op. Keep the warning
+// in the receipt and reject any other TSL diagnostic
+const FORK_TEXTURE_NOTICE =
+  'THREE.TSL: "TextureNode.setUpdateMatrix()" is deprecated and has no effect. Use "textureMatrix()" to transform explicit UVs instead. Stack trace not available. Enable "THREE.Node.captureStackTrace" to capture stack traces.'
+
+export function failsConsumerConsole(type, text) {
+  return (
+    type === 'error' ||
+    (type === 'warning' &&
+      text !== FORK_TEXTURE_NOTICE &&
+      /shader|wgsl|validation|webgpu|three\.tsl/i.test(text))
+  )
+}
+
 export async function observeTransport(context, page, scenario, origin) {
   const evidence = {
     responses: [],
@@ -95,12 +109,7 @@ export async function observeTransport(context, page, scenario, origin) {
       return
     }
     evidence.console.push({ type: message.type(), text })
-    if (
-      message.type() === 'error' ||
-      (message.type() === 'warning' &&
-        /shader|wgsl|validation|webgpu|three\.tsl/i.test(text))
-    )
-      evidence.failures.push(text)
+    if (failsConsumerConsole(message.type(), text)) evidence.failures.push(text)
   })
   page.on('requestfailed', request => {
     const failure = `${request.url()}: ${request.failure()?.errorText}`

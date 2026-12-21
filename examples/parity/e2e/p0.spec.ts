@@ -195,28 +195,23 @@ test.describe('Phase 0 scenarios', () => {
     await loadCase(page, 'orbit-140km')
     const p = probe(page)
     await p.renderOnce('B', { time: 0, frame: 0, warmup: 16 })
-    const layer = await p.readLayer()
-    expect(
-      layer.width === 0 || layer.data.length === 0,
-      'readLayer not available (RT readback missing) - past the harness-boot gate side B is booted, so no output here is a defect rather than an unavailable environment'
-    ).toBe(false)
-    const n = layer.width * layer.height
-    const allZero = layer.data.every(v => v === 0)
-    expect(
-      allZero,
-      'readLayer returned all zeros (RT not populated) - past the harness-boot gate side B is booted, so no output here is a defect rather than an unavailable environment'
-    ).toBe(false)
-    let hasSky = false
-    let hasShell = false
-    for (let i = 0; i < n; i++) {
-      const opacity = layer.data[i * 4 + 3]!
-      expect(opacity).toBeGreaterThanOrEqual(0)
-      expect(opacity).toBeLessThanOrEqual(1)
-      if (opacity === 0) hasSky = true
-      if (opacity > 0) hasShell = true
-    }
-    expect(hasSky).toBe(true)
-    expect(hasShell).toBe(true)
+    const range = await page.evaluate(async () => {
+      const { width, height, data } = await (
+        window as ParityWindow
+      ).__parity.readLayer()
+      let min = Infinity
+      let max = -Infinity
+      for (let i = 3; i < data.length; i += 4) {
+        min = Math.min(min, data[i]!)
+        max = Math.max(max, data[i]!)
+      }
+      return { pixels: width * height, values: data.length, min, max }
+    })
+    expect(range.pixels).toBeGreaterThan(0)
+    expect(range.values).toBe(range.pixels * 4)
+    expect(range.min).toBe(0)
+    expect(range.max).toBeGreaterThan(0)
+    expect(range.max).toBeLessThanOrEqual(1)
   })
 
   test('4. enabled=false — B composite equals aerial-only', async ({

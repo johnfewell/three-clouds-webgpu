@@ -8,11 +8,11 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { log, setCurrentSpec } from '../../test/helpers/log'
 import { offAndOnDigests } from '../../test/helpers/marchWGSLDigest'
 
-// Default march and shadow snapshots refreshed for the stock r187 compiler
+// Default march and shadow snapshots refreshed for the stock r188 compiler
 const MAINLINE_MARCH_DIGEST =
-  '6dc555922a6ac3df4b1e46090a7758ab64a0e3eacbc9cec24887d0435f43583b'
+  '62c8dc7b8af282c8437c0ade744f2b75d38a07016187c5cffd960e381f493b37'
 const MAINLINE_SHADOW_DIGEST =
-  '6e821e499b4bfc899e55ea34d7c2ef1c3a61a7e429106e9248179115c6fe9d5d'
+  'a0f0f5f21a3d7f4edfba7a7a09c7203b5630d9ed47ba685218e77abeb8d67582'
 
 describe('default graph is byte-identical to mainline', () => {
   beforeEach(() => {

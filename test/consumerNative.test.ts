@@ -48,6 +48,7 @@ import { staticServer } from '../examples/parity/scripts/consumer-native/servers
 import {
   createResponseRecorder,
   detectDevelopmentModules,
+  failsConsumerConsole,
   type ObservedResponse
 } from '../examples/parity/scripts/consumer-native/transport.mjs'
 import {
@@ -134,6 +135,19 @@ describe('conditional HTTP evidence', () => {
       request: () => request
     }
   }
+
+  it('only exempts the exact fork.8 texture deprecation warning', () => {
+    const notice =
+      'THREE.TSL: "TextureNode.setUpdateMatrix()" is deprecated and has no effect. Use "textureMatrix()" to transform explicit UVs instead. Stack trace not available. Enable "THREE.Node.captureStackTrace" to capture stack traces.'
+    expect(failsConsumerConsole('warning', notice)).toBe(false)
+    expect(failsConsumerConsole('error', notice)).toBe(true)
+    expect(failsConsumerConsole('warning', notice + ' validation error')).toBe(
+      true
+    )
+    expect(failsConsumerConsole('warning', 'THREE.TSL: missing binding')).toBe(
+      true
+    )
+  })
 
   it('links a 304 to completed, manifest-checked 200 bytes without inventing a body', async () => {
     const { record, evidence } = setup()
@@ -388,7 +402,7 @@ describe('installed native recipe provenance', () => {
         status: 'passed',
         qualification: 'cpu-only',
         retained: true,
-        three: selectThree('0.187.0')
+        three: selectThree('0.188.0')
       })
     ).toThrow('missing archive inventory')
     expect(() =>
@@ -402,7 +416,7 @@ describe('installed native recipe provenance', () => {
     )
   })
 
-  it.each(['0.187.0'])(
+  it.each(['0.188.0'])(
     'accepts only the exact prepared Three pin for %s',
     version => {
       const archive = fixture()

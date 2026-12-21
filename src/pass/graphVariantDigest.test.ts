@@ -34,12 +34,6 @@ interface GraphVariant {
   features?: string[]
   /** A scene depth node, so the scene-depth march branch builds */
   sceneDepth?: boolean
-  /**
-   * The experimental options this variant turns on, or undefined for a
-   * variant that leaves them alone. Read by expectedBuildErrors() so a claim
-   * about which variants fail to build is derived from the settings rather
-   * than matched against the variant's name
-   */
   experimentalOn?: readonly (keyof ExperimentalCloudOptions)[]
 }
 
@@ -358,55 +352,6 @@ function digestOf(materials: PassMaterials): string {
     .slice(0, 16)
 }
 
-/**
- * The recorded value for a variant that does not build in the stub harness, with
- * the analysis and repro in the pull request. Recorded rather than excluded, so
- * a refactor cannot quietly turn one green.
- *
- * No error text, because it would be order-dependent and flaky: the same skylight
- * variant reports a TypeError compiled first and a TSL struct error afterwards,
- * since the failure poisons the atmosphere node for every later pass.
- */
-const BUILD_ERROR = 'build-error'
-
-/**
- * Variants the stub cannot build, and which cause owns each. Derived from the
- * variants rather than listed by name, so a new unbuildable variant cannot slip
- * in beside them and a fixed one cannot pass unnoticed.
- *
- * Every one is a stub artefact, so none of them is a defect to fix here. They
- * read AtmosphereParameters members the compile stub's fresh context has not
- * registered, so a standalone compile fails where a real renderer, which has
- * already built the atmosphere's own program, does not.
- *
- * `debug/uv` and `switch/accurateSunSkyLight` reach them directly. Every
- * variant with `directionalSkylight` on reaches them through the term's two
- * indirect-luminance samples, which the stub cannot type at build time. That
- * used to be 512 rows of the cross product and is 1 alone-on row now, since
- * no listed pair pairs it with anything.
- *
- * The hardware fleet settled all three on 2026-10-03, twice and independently:
- * with the option on, main builds, renders a correct clouds frame and logs no
- * error, and on-vs-off is below the frame-to-frame noise floor at these
- * settings. So the option is invisible there, not broken.
- *
- * An earlier reading of the stub's throw as a real defect was wrong, and a fix
- * built on it shipped a struct the shader could not parse. That was a black
- * canvas, and this file's digests could not see it: they hash WGSL they never
- * validate. compileWGSL now fails that build outright
- */
-function expectedBuildErrors(): string[] {
-  return [
-    'debug/uv',
-    'switch/accurateSunSkyLight',
-    // directionalSkylight fails through the term's two indirect-luminance
-    // samples. Read off the settings, not the name, so a rename cannot drop it
-    ...VARIANTS.filter(v =>
-      v.experimentalOn?.includes('directionalSkylight')
-    ).map(v => v.name)
-  ].sort()
-}
-
 const VARIANTS = variants()
 const RECORDING = process.env.CLOUDS_WGSL_DIGEST_RECORD === '1'
 
@@ -441,28 +386,20 @@ describe("every pass graph variant compiles to main's WGSL", () => {
   it('digests every variant', () => {
     const rows: Array<{ variant: string; digest: string; bytes: number }> = []
     for (const variant of VARIANTS) {
-      let value: string
-      try {
-        const materials = compilePass(variant)
-        const present = (
-          Object.keys(materials) as Array<keyof PassMaterials>
-        ).filter(k => materials[k].length > 0)
-        if (present.length === 0) {
-          // A variant that compiles to nothing measured nothing
-          throw new Error('produced no WGSL at all')
-        }
-        value = digestOf(materials)
-        rows.push({
-          variant: variant.name,
-          digest: value,
-          bytes: materials[present[0]!].length
-        })
-      } catch (error) {
-        const message = String(error)
-        rows.push({ variant: variant.name, digest: BUILD_ERROR, bytes: 0 })
-        if (message.includes('produced no WGSL')) throw error
-        value = BUILD_ERROR
+      const materials = compilePass(variant)
+      const present = (
+        Object.keys(materials) as Array<keyof PassMaterials>
+      ).filter(k => materials[k].length > 0)
+      if (present.length === 0) {
+        // A variant that compiles to nothing measured nothing
+        throw new Error('produced no WGSL at all')
       }
+      const value = digestOf(materials)
+      rows.push({
+        variant: variant.name,
+        digest: value,
+        bytes: materials[present[0]!].length
+      })
       recorded[variant.name] = value
     }
     log('graph-variant-digests', {
@@ -574,24 +511,7 @@ describe("every pass graph variant compiles to main's WGSL", () => {
     expect(Object.keys(BASELINE).sort()).toEqual(names)
     for (const name of names) {
       const value = BASELINE[name as keyof typeof BASELINE]
-      expect(
-        typeof value === 'string' &&
-          (value === BUILD_ERROR || /^[0-9a-f]{16}$/.test(value)),
-        `${name} recorded as ${JSON.stringify(value)}, expected a 16-hex ` +
-          `digest or the ${BUILD_ERROR} sentinel`
-      ).toBe(true)
+      expect(value, name).toMatch(/^[0-9a-f]{16}$/)
     }
-  })
-
-  it('records a build error only for the variants this stub cannot build', () => {
-    // A build-error line in the baseline is a claim about the harness, so it has
-    // to be one a reader can check: it must name a variant, and the count is
-    // pinned so a refactor cannot quietly turn one green, or a green one red
-    const failed = Object.entries(BASELINE).filter(([, v]) => v === BUILD_ERROR)
-    log('graph-variant-build-errors', {
-      failed: failed.map(([k]) => k),
-      building: Object.keys(BASELINE).length - failed.length
-    })
-    expect(failed.map(([k]) => k).sort()).toEqual(expectedBuildErrors())
   })
 })

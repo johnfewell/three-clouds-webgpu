@@ -1,6 +1,6 @@
 {
   "name": "three-clouds-webgpu",
-  "version": "0.1.0-alpha.10",
+  "version": "0.1.0-alpha.11",
   "description": "Unofficial WebGPU/TSL volumetric clouds for Three.js, with explicit composition, baked assets and optional React bindings",
   "keywords": [
     "three",
@@ -117,7 +117,7 @@
     "@takram/three-atmosphere": "^0.19.1",
     "@takram/three-geospatial": "^0.9.1",
     "react": ">=19.0.0",
-    "three": ">=0.187.0 <0.188.0"
+    "three": ">=0.188.0 <0.189.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
@@ -140,7 +140,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "stats-gl": "^4.1.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "typescript": "5.9.2",
     "typescript-eslint": "^8.59.3",
     "type-fest": "^5.4.4",

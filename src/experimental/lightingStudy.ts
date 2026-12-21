@@ -106,7 +106,6 @@ export function createLightingStudyNodes(
   const hi = vec3(new Vector3(...study.maximum))
   const size = hi.sub(lo)
   const volume = texture3D(study.density)
-  volume.updateMatrix = false
   const density = Fn(([position]: [Node<'vec3'>]) => {
     const uv = position.sub(lo).div(size)
     const inside = uv.x

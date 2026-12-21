@@ -49,6 +49,8 @@ export { splitIlluminance }
 // is needed because the atmosphere types parametersNode fields as strings
 function lengthUnitScale(builder: NodeBuilder): Node<'float'> {
   const { parametersNode } = getAtmosphereContext(builder)
+  // r188 resolves named struct fields while building nested LUT functions
+  parametersNode.getNodeType(builder)
   return (parametersNode as unknown as { worldToUnit: Node<'float'> })
     .worldToUnit
 }
