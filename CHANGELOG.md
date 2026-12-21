@@ -5,6 +5,12 @@ Notable changes to `three-clouds-webgpu`, the WebGPU/TSL port of
 describe candidate tarballs; earlier entries describe historical or unreleased
 work.
 
+## 0.1.0-alpha.12
+
+- Restore GPU frame and pass timings in the WebGPU benchmark on Three.js r188.
+- Report the average frame cost over each two-frame shadow update cycle
+  alongside the existing frame statistics. Cloud rendering is unchanged.
+
 ## 0.1.0-alpha.11
 
 - Target Three.js r188. The examples and recipes use 0.188.0 with

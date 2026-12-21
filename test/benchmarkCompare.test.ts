@@ -237,3 +237,26 @@ describe('clock-state control in comparisons', () => {
     expect(parsed.warnings.join('\n')).toMatch(/no per-frame clock probe/)
   })
 })
+
+it('measures whole shadow cycles without replacing raw frame medians', () => {
+  const report = fixture()
+  report.plan.sampleFrames = 6
+  for (const run of report.runs) {
+    Object.assign(run.settings, { shadowUpdateInterval: 2 })
+    run.samples = {
+      gpuMs: [1, 7, 1, 7, 5, 9],
+      probeMs: [1, 3, 1, 3, 1, 3],
+      wallMs: [2, 8, 2, 8, 6, 10]
+    }
+  }
+  const result = invoke([report], true)
+  expect(result.status).toBe(0)
+  const { rows } = JSON.parse(result.stdout) as { rows: unknown[] }
+  expect(rows[0]).toMatchObject({
+    gpu: { medianMs: 6 },
+    shadowCycle: { medianMs: 4, medianUnits: 2 }
+  })
+  expect(readFileSync(join(result.out, 'comparison.csv'), 'utf8')).toContain(
+    'shadowCycleMedianUnits'
+  )
+})

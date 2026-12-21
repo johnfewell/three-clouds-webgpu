@@ -1,5 +1,6 @@
 import type { ProfileOptions, ProfilePass } from './profile.mjs'
 
+export declare function installPassTimers(): void
 export interface BenchmarkMetric {
   values: number[]
   count: number

@@ -46,7 +46,7 @@ the tarball and its public peers, not this repository's workspace.
 
 ## Install
 
-[**0.1.0-alpha.11 is published**](https://github.com/johnfewell/three-clouds-webgpu/releases/tag/v0.1.0-alpha.11)
+[**0.1.0-alpha.12 is published**](https://github.com/johnfewell/three-clouds-webgpu/releases/tag/v0.1.0-alpha.12)
 and targets **Three.js 0.188.0**. Install the GitHub Release archive below;
 the package is not published on npm. Use `@types/three@0.187.0` with this
 release while r188 declarations are unavailable. For Three.js r187, keep
@@ -54,20 +54,20 @@ release while r188 declarations are unavailable. For Three.js r187, keep
 
 Download these three archives into your application's `vendor/` directory:
 
-- [three-clouds-webgpu-0.1.0-alpha.11.tgz](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/three-clouds-webgpu-0.1.0-alpha.11.tgz)
-- [takram-three-atmosphere-0.19.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.11/vendor/takram-three-atmosphere-0.19.1%2Bfork.8.tgz)
-- [takram-three-geospatial-0.9.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.11/vendor/takram-three-geospatial-0.9.1%2Bfork.8.tgz)
+- [three-clouds-webgpu-0.1.0-alpha.12.tgz](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.12/three-clouds-webgpu-0.1.0-alpha.12.tgz)
+- [takram-three-atmosphere-0.19.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.12/vendor/takram-three-atmosphere-0.19.1%2Bfork.8.tgz)
+- [takram-three-geospatial-0.9.1+fork.8.tgz](https://raw.githubusercontent.com/johnfewell/three-clouds-webgpu/v0.1.0-alpha.12/vendor/takram-three-geospatial-0.9.1%2Bfork.8.tgz)
 
 The fork archives are pinned to the same release tag. No source checkout or
 local package build is needed. Save the release's
-[SHA256SUMS](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/SHA256SUMS)
+[SHA256SUMS](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.12/SHA256SUMS)
 in `vendor/` and verify the clouds archive:
 
 ```sh
 (cd vendor && shasum -a 256 -c SHA256SUMS)
 ```
 
-The [release record](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.11/public-candidate-record.json)
+The [release record](https://github.com/johnfewell/three-clouds-webgpu/releases/download/v0.1.0-alpha.12/public-candidate-record.json)
 also lists the SHA-256 checksums for both fork archives.
 
 Pin both fork builds in `pnpm-workspace.yaml`. They carry the required runtime
@@ -82,7 +82,7 @@ overrides:
 Then install the known consumer dependency set:
 
 ```sh
-pnpm add ./vendor/three-clouds-webgpu-0.1.0-alpha.11.tgz three@0.188.0 @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1 postprocessing@6.39.4
+pnpm add ./vendor/three-clouds-webgpu-0.1.0-alpha.12.tgz three@0.188.0 @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1 postprocessing@6.39.4
 pnpm add -D typescript@5.9.2 @types/three@0.187.0
 ```
 
@@ -126,8 +126,8 @@ corepack enable
 pnpm install --frozen-lockfile
 pnpm build
 pnpm pack
-pnpm pack:verify ./three-clouds-webgpu-0.1.0-alpha.11.tgz
-pnpm pack:qualify ./three-clouds-webgpu-0.1.0-alpha.11.tgz --keep-projects
+pnpm pack:verify ./three-clouds-webgpu-0.1.0-alpha.12.tgz
+pnpm pack:qualify ./three-clouds-webgpu-0.1.0-alpha.12.tgz --keep-projects
 ```
 
 Building requires Node 24 and the repository's pinned pnpm. Packing refuses

@@ -98,6 +98,80 @@ function recordDevices() {
   }
 }
 
+// Serialized by Playwright. r188 retains all active timers when it allocates
+// a pass query. Scope one timer to each allocation, not the CPU call tree:
+// nested shadows can run before their parent render pass
+export function installPassTimers() {
+  window.__createPassTimers = (backend, profile, names, scattering) => {
+    const allocate = backend.initTimestampQuery
+    const passes = []
+    let frame = null
+    backend.initTimestampQuery = function (context, descriptor) {
+      if (!frame) return allocate.call(this, context, descriptor)
+      const timer = this.beginTimer()
+      try {
+        return allocate.call(this, context, descriptor)
+      } finally {
+        passes.push({
+          uid: this.getTimestampUID(context),
+          type: context.isRenderContext ? 'render' : 'compute',
+          timer,
+          result: this.endTimer(timer)
+        })
+      }
+    }
+    return {
+      begin() {
+        frame = backend.beginTimer()
+        if (!frame) throw new Error('GPU timer unavailable')
+      },
+      async drain() {
+        const envelope = backend.endTimer(frame)
+        frame = null
+        // Resolve now like r187. Waiting for Animation's next tick inserts
+        // another idle refresh interval before the per-frame clock probe
+        backend.resolveTimestamps()
+        const timing = await envelope
+        const result = {
+          render: 0,
+          compute: 0,
+          passes: [],
+          envelope: timing?.delta
+        }
+        let first = null
+        let last = null
+        for (const { uid, type, timer, result: pending } of passes.splice(0)) {
+          const elapsed = await pending
+          const { begin, finish } = timer
+          if (
+            !elapsed ||
+            typeof begin !== 'bigint' ||
+            typeof finish !== 'bigint' ||
+            finish < begin
+          )
+            throw new Error('Invalid resolved GPU timestamp pair')
+          first = first == null || begin < first ? begin : first
+          last = last == null || finish > last ? finish : last
+          result[type] += elapsed.delta
+          if (profile)
+            result.passes.push({
+              type,
+              uid,
+              names: [...(names.get(uid) ?? [])],
+              scatteringSamples: scattering.get(uid),
+              startNs: String(begin),
+              endNs: String(finish),
+              ms: elapsed.delta
+            })
+        }
+        if (first == null || Number(last - first) / 1e6 !== result.envelope)
+          throw new Error('GPU pass timestamps disagree with frame timer')
+        return result
+      }
+    }
+  }
+}
+
 // Playwright serializes this function without its module scope. Warmup,
 // timestamp draining and pixel readback are outside the measured window
 async function measureInPage({
@@ -121,8 +195,19 @@ async function measureInPage({
   const profileFrames = []
   let effectiveScatteringSamples = null
   let integration = null
+  const modern =
+    gpuBackend &&
+    renderer.hasFeature('timestamp-query') &&
+    typeof gpuBackend.beginTimer === 'function'
+      ? window.__createPassTimers(
+          gpuBackend,
+          profile,
+          passNames,
+          passScattering
+        )
+      : null
   if (profile) {
-    if (!gpuBackend?.isWebGPUBackend || !gpuBackend.trackTimestamp)
+    if (!gpuBackend?.isWebGPUBackend || !(modern || gpuBackend.trackTimestamp))
       throw new Error('Profiling requires WebGPU timestamp tracking')
     const samples = handle.atmosphereContext.scatteringSampleCount.value
     if (profile.scatteringSamples) samples.fromArray(profile.scatteringSamples)
@@ -266,6 +351,7 @@ async function measureInPage({
       clouds.frameOverride = frame
       handle.render(frame === 0 ? 0 : dt)
     } else {
+      modern?.begin()
       clouds.time = frame * dt
       clouds.frame = frame
       handle.render()
@@ -274,8 +360,9 @@ async function measureInPage({
   const timestampEnabled =
     !!gpuBackend &&
     renderer.hasFeature('timestamp-query') &&
-    gpuBackend.trackTimestamp === true
+    (modern != null || gpuBackend.trackTimestamp === true)
   const drain = async () => {
+    if (modern) return modern.drain()
     const result = { passes: [] }
     let first = null
     let last = null
@@ -335,7 +422,7 @@ async function measureInPage({
     result.envelope = first == null ? 0 : Number(last - first) / 1e6
     return result
   }
-  if (timestampEnabled) await drain()
+  if (timestampEnabled && !modern) await drain()
   // The probe's first call builds its device: keep that out of every sample
   // Warm-up frames are probed too, so the GPU sees the same load pattern
   const clockProbe = window.__clockProbe
@@ -517,6 +604,7 @@ export async function runBrowserJob(
   })
   const errors = []
   await context.addInitScript(recordDevices)
+  await context.addInitScript(installPassTimers)
   // One ALU probe after every frame, outside the measured window
   await context.addInitScript(installClockProbe)
   await context.route('**/*', async route => {

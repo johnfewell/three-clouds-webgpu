@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "2922123639749fb819a81e470fa9f2cc0a36eefacebcc79833c8f5d87b250e1c",
+  "sourceFingerprint": "9c75113860e3b39d4e26903e1b765514ff2fdf6bdb439609a6b39b77c4d61945",
   "files": {
     ".github/workflows/ci.yml": {
       "mode": "100644",
@@ -20,7 +20,7 @@
     },
     "CHANGELOG.md": {
       "mode": "100644",
-      "sha256": "3c171abf7d679cc6a99a68276a0eec2c9a3656bd9a68be7b77a7c15fcfa51a9d"
+      "sha256": "343669455dcd69ba163b5e626cb4f559e471d438f48f4d0d6211f433210b2af1"
     },
     "CONTRIBUTING.md": {
       "mode": "100644",
@@ -36,7 +36,7 @@
     },
     "README.md": {
       "mode": "100644",
-      "sha256": "f601c25a8fedd8f55c0490496a1bb21bff04fe3f38dc18654c425df3eb257802"
+      "sha256": "2ce42666b7ac2722e9dfc0782c8bc25b4baf3efe30b549e0cee2203bb2a1dfcd"
     },
     "THIRD_PARTY_NOTICES.md": {
       "mode": "100644",
@@ -384,7 +384,7 @@
     },
     "docs/API.md": {
       "mode": "100644",
-      "sha256": "92b446ad7583461f15fcb6c42906128f8a6671269364e4be4813079e1c1c500d"
+      "sha256": "c985fb651b5853a91db8600e3528fcd93840419ad408956585c8dc362fdabc72"
     },
     "docs/BENCHMARKS.md": {
       "mode": "100644",
@@ -404,7 +404,7 @@
     },
     "docs/RELEASE.md": {
       "mode": "100644",
-      "sha256": "e1854e7d2e655acb976def77c11ea5afcaac769ca8dc3a99a57a265b703b2890"
+      "sha256": "c2493bd0dd6139d14ad1f49859e46fdb9fab4b62055579dadef30c479923e724"
     },
     "docs/adr/001-render-graph.md": {
       "mode": "100644",
@@ -956,11 +956,11 @@
     },
     "examples/parity/scripts/benchmarks/browser.d.mts": {
       "mode": "100644",
-      "sha256": "30a750f042a34d95800eb229fc8ddf0b8e71960bc2eae65aabf672d55501c9ad"
+      "sha256": "6f064baa7eee56614ad457ac6025619393eb99c89445f39e89361bf374917f17"
     },
     "examples/parity/scripts/benchmarks/browser.mjs": {
       "mode": "100644",
-      "sha256": "8435bb0b90e19e01cf7ad0e4fe9b4e8c735612c95d5db64caced7fc9fa3c893e"
+      "sha256": "c6f93d8a420744029dca99328be1df72cdb5dfdaca1280515575524d2866d445"
     },
     "examples/parity/scripts/benchmarks/clock.d.mts": {
       "mode": "100644",
@@ -972,7 +972,7 @@
     },
     "examples/parity/scripts/benchmarks/compare.mjs": {
       "mode": "100644",
-      "sha256": "688ae5580a3a78ac0d9a19db18f53f8012b3d38bc2e11277dc7b568ccf2907d6"
+      "sha256": "5b30cbec26b12c4211a337ded905926e41de524f7c6b0f1c5dfa129960caae4d"
     },
     "examples/parity/scripts/benchmarks/plan.d.mts": {
       "mode": "100644",
@@ -2324,7 +2324,7 @@
     },
     "package.json": {
       "mode": "100644",
-      "sha256": "d2066e330c2a30c7e1533653c3e616930c3ced672643bc4cf757daa058e3e716"
+      "sha256": "f89f7e3c357ac186a4e8f949c39b48896b00e5c2aeebd69176ee16f433099ca0"
     },
     "parity/results/0/README.md": {
       "mode": "100644",
@@ -3208,7 +3208,7 @@
     },
     "recipes/r3f/README.md": {
       "mode": "100644",
-      "sha256": "eea5cb57c2a6d21d8641615fb716aaa7ee4f99e9114f959cb7bb40a2b579b6c7"
+      "sha256": "4accd7f2bc66008f9b51dd4cef834ad74ae4d5a6e10eff671c6a285e6d3453ad"
     },
     "recipes/r3f/index.html": {
       "mode": "100644",
@@ -3244,7 +3244,7 @@
     },
     "recipes/vanilla/README.md": {
       "mode": "100644",
-      "sha256": "dcdaac9eefb5620a7c2f93046faf79af2626b6ccf0b7c470805ad8006c9bf55a"
+      "sha256": "7eff2c1b2cd80513bf401a34de480c4df228cec4d920d042f76a64bc2dd7f692"
     },
     "recipes/vanilla/index.html": {
       "mode": "100644",
@@ -3284,7 +3284,7 @@
     },
     "recipes/webgl-fallback/README.md": {
       "mode": "100644",
-      "sha256": "b5f6565aa7dfab59396a4a313b61e3b4830feda4e50c901a0b17f324de56e2b4"
+      "sha256": "281fe7dfcd4122bd878fafd6139bc786022ea2eb8eb319123ef2330f87adb256"
     },
     "recipes/webgl-fallback/index.html": {
       "mode": "100644",
@@ -5468,7 +5468,7 @@
     },
     "test/benchmarkBrowser.test.ts": {
       "mode": "100644",
-      "sha256": "13aa88f7a13a23dd56679e0b2ef5442863c1642f3c5de1fb23dac47d6720fb1f"
+      "sha256": "4dc54bd28c677347db503de5c2b43b1076adcdf88c900582f5fb69ca79e082af"
     },
     "test/benchmarkClock.test.ts": {
       "mode": "100644",
@@ -5476,7 +5476,7 @@
     },
     "test/benchmarkCompare.test.ts": {
       "mode": "100644",
-      "sha256": "83c1bc20c9ff1a2a0e2687040b22e057cd894b14d09c8b1371648929831ed7c1"
+      "sha256": "d60c30391928fb5afb56b1030dca6080fc5d473c008107769422dc5e6f87803b"
     },
     "test/benchmarkPlan.test.ts": {
       "mode": "100644",

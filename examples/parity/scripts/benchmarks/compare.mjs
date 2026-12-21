@@ -126,6 +126,31 @@ function validateReport(report) {
   }
 }
 
+// With alternating shadow refresh and reuse, the middle two sorted frames
+// can be the slowest reuse and fastest refresh. Keep both in each sample.
+function shadowCycles(rows, normalized) {
+  if (
+    rows[0].backend !== 'webgpu' ||
+    rows[0].settings?.shadowUpdateInterval !== 2 ||
+    rows.some(row => row.samples.gpuMs.length % 2 !== 0)
+  )
+    return null
+  const perRun = rows.map(({ samples: { gpuMs, probeMs } }) => {
+    const costs = []
+    const units = []
+    for (let i = 0; i < gpuMs.length; i += 2) {
+      const total = gpuMs[i] + gpuMs[i + 1]
+      costs.push(total / 2)
+      if (normalized) units.push(total / (probeMs[i] + probeMs[i + 1]))
+    }
+    return { ms: median(costs), units: normalized ? median(units) : null }
+  })
+  return {
+    medianMs: median(perRun.map(run => run.ms)),
+    medianUnits: normalized ? median(perRun.map(run => run.units)) : null
+  }
+}
+
 function summarizeGroup(report, group) {
   const run = group[0]
   const ok = group.filter(row => row.status === 'ok')
@@ -181,6 +206,7 @@ function summarizeGroup(report, group) {
       )
     ],
     gpu: gpuComplete ? summarize('gpuMs') : null,
+    shadowCycle: gpuComplete ? shadowCycles(ok, unitsComplete) : null,
     gpuUnits: unitsComplete
       ? {
           median: median(units.map(median)),
@@ -355,6 +381,8 @@ export function formatCsv(result) {
     'repetitions',
     'gpuMedianMs',
     'gpuP95Ms',
+    'shadowCycleMedianMs',
+    'shadowCycleMedianUnits',
     'gpuUnitsMedian',
     'probeMedianMs',
     'clockStable',
@@ -371,6 +399,8 @@ export function formatCsv(result) {
       ...row,
       gpuMedianMs: row.gpu?.medianMs,
       gpuP95Ms: row.gpu?.p95FrameMs,
+      shadowCycleMedianMs: row.shadowCycle?.medianMs,
+      shadowCycleMedianUnits: row.shadowCycle?.medianUnits,
       gpuUnitsMedian: row.gpuUnits?.median,
       probeMedianMs: row.gpuUnits?.probeMedianMs,
       clockStable: row.clock.stable,
